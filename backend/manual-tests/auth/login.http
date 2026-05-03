@@ -1,0 +1,30 @@
+### Login as Admin
+POST http://localhost:8080/api/login
+Content-Type: application/json
+
+{
+  "email": "admin@library.com",
+  "password": "admin"
+}
+
+> {%
+    client.test("Request executed successfully", function() {
+        client.assert(response.status === 200, "Response status is not 200");
+    });
+    client.global.set("auth_token", response.body.token);
+%}
+
+### Login with invalid credentials
+POST http://localhost:8080/api/login
+Content-Type: application/json
+
+{
+  "email": "wrong@user.com",
+  "password": "wrongpassword"
+}
+
+> {%
+    client.test("Login should fail", function() {
+        client.assert(response.status === 401, "Response status should be 401 Unauthorized");
+    });
+%}

@@ -1,0 +1,29 @@
+# Gradle
+.gradle
+build/
+!**/src/**/build/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Frontend (Node/Vue)
+node_modules/
+frontend/dist/
+frontend/.env.local
+frontend/.env.*.local
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/pnpm-debug.log*
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Ktor / JVM
+.run/
+target/

@@ -1,0 +1,57 @@
+
+### Login as Admin
+POST http://localhost:8080/api/login
+Content-Type: application/json
+
+{
+  "email": "admin@library.com",
+  "password": "admin"
+}
+
+> {%
+    client.global.set("auth_token", response.body.token);
+%}
+
+### Get all categories
+GET http://localhost:8080/api/categories
+Accept: application/json
+
+### Get categories (Paginated)
+GET http://localhost:8080/api/categories?page=0&size=3
+Accept: application/json
+
+### Filter categories by name (Case-insensitive test)
+GET http://localhost:8080/api/categories?name=stuff
+Accept: application/json
+
+### Get category by ID
+GET http://localhost:8080/api/categories/1
+Accept: application/json
+
+### Create new category (Requires Auth)
+POST http://localhost:8080/api/categories
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "name": "Stuff 5",
+  "description": "History of science and technology"
+}
+
+### Update category (Requires Auth)
+PUT http://localhost:8080/api/categories/2
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "name": "Updated Category",
+  "description": "Updated description"
+}
+
+### Get categories with invalid pagination (Should return 400 Bad Request)
+GET http://localhost:8080/api/categories?page=0&size=10
+Accept: application/json
+
+### Delete category (Requires Auth)
+DELETE http://localhost:8080/api/categories/5
+Authorization: Bearer {{auth_token}}

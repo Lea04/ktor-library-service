@@ -1,0 +1,85 @@
+
+
+### Login as Admin
+POST http://localhost:8080/api/login
+Content-Type: application/json
+
+{
+  "email": "admin@library.com",
+  "password": "admin"
+}
+
+> {%
+    client.global.set("auth_token", response.body.token);
+%}
+
+### Get all customers (Standard)
+GET http://localhost:8080/api/customers
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+### Get customers (Paginated)
+GET http://localhost:8080/api/customers?page=1&size=5
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+### Search customer by Name (Case-insensitive test)
+GET http://localhost:8080/api/customers?name=admin
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+### Find customer by Email (Case-insensitive test)
+GET http://localhost:8080/api/customers?email=ADMIN@library.com
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+### Get customer by ID
+GET http://localhost:8080/api/customers/1
+Authorization: Bearer {{auth_token}}
+Accept: application/json
+
+
+### Create new customer (Registration) // should fail
+POST http://localhost:8080/api/customers
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "name": "Admin",
+  "email": "Admin@library.com",
+  "password": "admin"
+}
+
+
+### Create new customer (Registration)
+POST http://localhost:8080/api/customers
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "name": "Test User",
+  "email": "test.user@library.com",
+  "password": "admin"
+}
+
+### Update customer (Requires Auth)
+PUT http://localhost:8080/api/customers/2
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "name": "NewTest User",
+  "email": "NewTest@user.com",
+  "password": "admin"
+}
+
+### Get customers with invalid pagination (Should return 400 Bad Request)
+GET http://localhost:8080/api/customers?page=0&size=10
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+### Delete customer by ID (Requires Auth)
+DELETE http://localhost:8080/api/customers/2
+Authorization: Bearer {{auth_token}}
+
+

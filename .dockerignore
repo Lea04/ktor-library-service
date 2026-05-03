@@ -1,0 +1,45 @@
+# Build artifacts
+build/
+.gradle/
+backend/build/
+frontend/dist/
+node_modules/
+frontend/node_modules/
+
+# IDE and editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Documentation and tests
+backend/docs/
+backend/manual-tests/
+backend/src/test/
+frontend/tests/
+frontend/e2e/
+frontend/playwright-report/
+frontend/test-results/
+
+# Docker and Git files
+Dockerfile
+backend/Dockerfile
+.dockerignore
+.git/
+.gitignore
+.gitattributes
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Misc
+README.md
+.env*
+!.env.example

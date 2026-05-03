@@ -1,0 +1,84 @@
+
+
+### Login as Admin
+POST http://localhost:8080/api/login
+Content-Type: application/json
+
+{
+  "email": "admin@library.com",
+  "password": "admin"
+}
+
+> {%
+    client.global.set("auth_token", response.body.token);
+%}
+
+
+### Get all books
+GET http://localhost:8080/api/books
+Accept: application/json
+
+### Get books (Paginated)
+GET http://localhost:8080/api/books?page=1&size=5
+Accept: application/json
+
+### Search books by title (Case-insensitive test)
+GET http://localhost:8080/api/books?title=clean
+Accept: application/json
+
+### Search books by author (Case-insensitive test)
+GET http://localhost:8080/api/books?author=robert
+Accept: application/json
+
+### Get book by ID
+GET http://localhost:8080/api/books/1
+Accept: application/json
+
+
+### Get books with invalid pagination (Should return 400 Bad Request)
+GET http://localhost:8080/api/books?page=0&size=10
+Accept: application/json
+
+### Create new book (Requires Auth)
+POST http://localhost:8080/api/books
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "title": "The Name of the Wind",
+  "author": "Patrick Rothfuss",
+  "publisher": "Klett-Cotta",
+  "publishingYear": 2007,
+  "categoryId": 2
+}
+
+### Create new book with non-existent category (Should return 400 Bad Request)
+POST http://localhost:8080/api/books
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "title": "Ghost Book",
+  "author": "Unknown",
+  "publisher": "None",
+  "publishingYear": 2024,
+  "categoryId": 9999
+}
+
+### Update book (Requires Auth)
+PUT http://localhost:8080/api/books/1
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "title": "The Clean Coder - Updated Edition",
+  "author": "Robert C. Martin",
+  "publisher": "Prentice Hall",
+  "publishingYear": 2031,
+  "categoryId": 1
+}
+
+### Delete book (Requires Auth)
+DELETE http://localhost:8080/api/books/1
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json

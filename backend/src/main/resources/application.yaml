@@ -1,0 +1,35 @@
+ktor:
+  deployment:
+    port: 8080
+  application:
+    modules:
+      - com.leaoettel.ktorlibraryservice.plugins.HttpKt.configureHttp
+      - com.leaoettel.ktorlibraryservice.plugins.DatabasesKt.configureDatabases
+      - com.leaoettel.ktorlibraryservice.plugins.SerializationKt.configureSerialization
+      - com.leaoettel.ktorlibraryservice.plugins.ValidationKt.configureValidation
+      - com.leaoettel.ktorlibraryservice.plugins.StatusPagesKt.configureStatusPages
+      - com.leaoettel.ktorlibraryservice.plugins.RoutingKt.configureRouting
+storage:
+  driverClassName: "org.postgresql.Driver"
+  jdbcUrl: ${JDBC_URL}
+  username: ${DB_USER}
+  password: ${DB_PASSWORD}
+
+jwt:
+  secret: ${JWT_SECRET}
+  issuer: ${JWT_ISSUER}
+  audience: ${JWT_AUDIENCE}
+  realm: "api"
+
+
+cors:
+  allowedHosts:
+    - "localhost:5173"    # Vue frontend development server
+    - "127.0.0.1:5173"    # Vue frontend alternative address
+    - "localhost:3000"    # Vue frontend alternative address
+    - "127.0.0.1:3000"    # Vue frontend alternative address
+    - "localhost:8080"    # Local backend / Swagger UI
+    - "127.0.0.1:8080"    # Local backend alternative address
+    - "0.0.0.0:8080"      # Docker network interface
+    - "localhost"         # Frontend via Nginx (Docker)
+    - "127.0.0.1"         # Localhost alternative
