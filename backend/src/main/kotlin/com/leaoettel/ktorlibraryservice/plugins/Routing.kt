@@ -17,7 +17,6 @@ import io.ktor.server.routing.routing
 
 fun Application.configureRouting() {
     configureSecurity()
-    configureDatabases()
     configureSwagger()
     // Instantiate Services and Repositories
     val customerRepository = CustomerRepository()

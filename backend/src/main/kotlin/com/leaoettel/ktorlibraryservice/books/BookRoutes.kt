@@ -1,6 +1,8 @@
 package com.leaoettel.ktorlibraryservice.books
 
-import com.leaoettel.ktorlibraryservice.plugins.ErrorResponse
+import com.leaoettel.ktorlibraryservice.shared.APIErrorResponse
+import com.leaoettel.ktorlibraryservice.shared.ErrorResponse
+import com.leaoettel.ktorlibraryservice.shared.respondError
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.auth.authenticate
 import io.ktor.server.request.receive
@@ -22,23 +24,23 @@ fun Route.bookRoutes(bookService: BookService) {
             val author = call.parameters["author"]
 
             when (val result = bookService.getAllBooks(page, size, title, author)) {
-                is BookResult.ListSuccess -> call.respond(result.books)
-                is BookResult.InvalidParameters -> call.respond(HttpStatusCode.BadRequest, ErrorResponse("INVALID_PARAMETERS", result.message))
-                else -> call.respond(HttpStatusCode.InternalServerError, ErrorResponse("INTERNAL_SERVER_ERROR", "An unexpected error occurred"))
+                is BookReadResult.ListSuccess -> call.respond(result.books)
+                is BookReadResult.Success -> call.respond(result.book)
+                is BookReadResult.Error -> call.respondError(result)
             }
         }
 
         get("/{id}") {
             val id =
                 call.parameters["id"]?.toIntOrNull() ?: run {
-                    call.respond(HttpStatusCode.BadRequest, ErrorResponse("INVALID_ID", "ID must be a number"))
+                    call.respondError(ErrorResponse("INVALID_ID", "ID must be a number", HttpStatusCode.BadRequest))
                     return@get
                 }
 
             when (val result = bookService.getBookById(id)) {
-                is BookResult.Success -> call.respond(result.book)
-                is BookResult.NotFound -> call.respond(HttpStatusCode.NotFound, ErrorResponse("BOOK_NOT_FOUND", "Book not found"))
-                else -> call.respond(HttpStatusCode.InternalServerError, ErrorResponse("INTERNAL_SERVER_ERROR", "An unexpected error occurred"))
+                is BookReadResult.Success -> call.respond(result.book)
+                is BookReadResult.ListSuccess -> call.respond(result.books)
+                is BookReadResult.Error -> call.respondError(result)
             }
         }
 
@@ -46,36 +48,34 @@ fun Route.bookRoutes(bookService: BookService) {
             post {
                 val request = call.receive<CreateBookRequest>()
                 when (val result = bookService.createBook(request)) {
-                    is BookResult.Success -> call.respond(HttpStatusCode.Created, result.book)
-                    is BookResult.AlreadyExists -> call.respond(HttpStatusCode.Conflict, ErrorResponse("BOOK_ALREADY_EXISTS", "Book already exists"))
-                    is BookResult.CategoryNotFound -> call.respond(HttpStatusCode.BadRequest, ErrorResponse("CATEGORY_NOT_FOUND", "Category not found"))
-                    else -> call.respond(HttpStatusCode.InternalServerError, ErrorResponse("INTERNAL_SERVER_ERROR", "An unexpected error occurred"))
+                    is BookWriteResult.Success -> call.respond(HttpStatusCode.Created, result.book)
+                    is BookWriteResult.Deleted -> call.respond(HttpStatusCode.NoContent)
+                    is BookWriteResult.Error -> call.respondError(result)
                 }
             }
             put("/{id}") {
                 val id =
                     call.parameters["id"]?.toIntOrNull() ?: run {
-                        call.respond(HttpStatusCode.BadRequest, ErrorResponse("INVALID_ID", "ID must be a number"))
+                        call.respondError(ErrorResponse("INVALID_ID", "ID must be a number", HttpStatusCode.BadRequest))
                         return@put
                     }
                 val request = call.receive<CreateBookRequest>()
                 when (val result = bookService.updateBook(id, request)) {
-                    is BookResult.Success -> call.respond(result.book)
-                    is BookResult.NotFound -> call.respond(HttpStatusCode.NotFound, ErrorResponse("BOOK_NOT_FOUND", "Book not found"))
-                    is BookResult.CategoryNotFound -> call.respond(HttpStatusCode.BadRequest, ErrorResponse("CATEGORY_NOT_FOUND", "Category not found"))
-                    else -> call.respond(HttpStatusCode.InternalServerError, ErrorResponse("INTERNAL_SERVER_ERROR", "An unexpected error occurred"))
+                    is BookWriteResult.Success -> call.respond(result.book)
+                    is BookWriteResult.Deleted -> call.respond(HttpStatusCode.NoContent)
+                    is BookWriteResult.Error -> call.respondError(result)
                 }
             }
             delete("/{id}") {
                 val id =
                     call.parameters["id"]?.toIntOrNull() ?: run {
-                        call.respond(HttpStatusCode.BadRequest, ErrorResponse("INVALID_ID", "ID must be a number"))
+                        call.respondError(ErrorResponse("INVALID_ID", "ID must be a number", HttpStatusCode.BadRequest))
                         return@delete
                     }
-                when (bookService.deleteBook(id)) {
-                    is BookResult.Deleted -> call.respond(HttpStatusCode.NoContent)
-                    is BookResult.NotFound -> call.respond(HttpStatusCode.NotFound, ErrorResponse("BOOK_NOT_FOUND", "Book not found"))
-                    else -> call.respond(HttpStatusCode.InternalServerError, ErrorResponse("INTERNAL_SERVER_ERROR", "An unexpected error occurred"))
+                when (val result = bookService.deleteBook(id)) {
+                    is BookWriteResult.Deleted -> call.respond(HttpStatusCode.NoContent)
+                    is BookWriteResult.Success -> call.respond(result.book)
+                    is BookWriteResult.Error -> call.respondError(result)
                 }
             }
         }

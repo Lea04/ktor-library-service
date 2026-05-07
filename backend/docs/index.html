@@ -689,6 +689,49 @@
   <script>
     // Script section to load models into a JS Var
     var defs = {}
+            defs["BookResponse"] = {
+  "type" : "object",
+  "properties" : {
+    "id" : {
+      "type" : "integer"
+    },
+    "title" : {
+      "type" : "string"
+    },
+    "author" : {
+      "type" : "string"
+    },
+    "publisher" : {
+      "type" : "string",
+      "nullable" : true
+    },
+    "publishingYear" : {
+      "type" : "integer",
+      "nullable" : true
+    },
+    "categoryId" : {
+      "type" : "integer"
+    }
+  }
+};
+            defs["CategoryResponse"] = {
+  "type" : "object",
+  "properties" : {
+    "id" : {
+      "type" : "integer"
+    },
+    "name" : {
+      "type" : "string"
+    },
+    "description" : {
+      "type" : "string",
+      "nullable" : true
+    },
+    "bookCount" : {
+      "type" : "integer"
+    }
+  }
+};
             defs["CreateBookRequest"] = {
   "required" : [ "author", "categoryId", "title" ],
   "type" : "object",
@@ -741,20 +784,36 @@
     }
   }
 };
+            defs["CustomerResponse"] = {
+  "type" : "object",
+  "properties" : {
+    "id" : {
+      "type" : "integer"
+    },
+    "name" : {
+      "type" : "string"
+    },
+    "email" : {
+      "type" : "string",
+      "format" : "email"
+    }
+  }
+};
             defs["ErrorResponse"] = {
   "type" : "object",
   "properties" : {
     "code" : {
       "type" : "string",
-      "example" : "BOOK_NOT_FOUND"
+      "example" : "ERROR_CODE"
     },
     "message" : {
       "type" : "string",
-      "example" : "The requested book was not found."
+      "example" : "Detailed error message explaining what went wrong."
     }
   }
 };
             defs["UpdateCustomerRequest"] = {
+  "required" : [ "email" ],
   "type" : "object",
   "properties" : {
     "name" : {
@@ -763,8 +822,7 @@
     },
     "email" : {
       "type" : "string",
-      "format" : "email",
-      "nullable" : true
+      "format" : "email"
     },
     "password" : {
       "type" : "string",
@@ -1360,7 +1418,8 @@ public class BooksApiExample {
         String title = title_example; // String | 
         String author = author_example; // String | 
         try {
-            apiInstance.apiBooksGet(page, size, title, author);
+            array[BookResponse] result = apiInstance.apiBooksGet(page, size, title, author);
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling BooksApi#apiBooksGet");
             e.printStackTrace();
@@ -1381,7 +1440,8 @@ public class BooksApiExample {
         String title = title_example; // String | 
         String author = author_example; // String | 
         try {
-            apiInstance.apiBooksGet(page, size, title, author);
+            array[BookResponse] result = apiInstance.apiBooksGet(page, size, title, author);
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling BooksApi#apiBooksGet");
             e.printStackTrace();
@@ -1406,7 +1466,10 @@ BooksApi *apiInstance = [[BooksApi alloc] init];
     size:size
     title:title
     author:author
-              completionHandler: ^(NSError* error) {
+              completionHandler: ^(array[BookResponse] output, NSError* error) {
+                            if (output) {
+                                NSLog(@"%@", output);
+                            }
                             if (error) {
                                 NSLog(@"Error: %@", error);
                             }
@@ -1428,7 +1491,7 @@ var callback = function(error, data, response) {
   if (error) {
     console.error(error);
   } else {
-    console.log('API called successfully.');
+    console.log('API called successfully. Returned data: ' + data);
   }
 };
 api.apiBooksGet(opts, callback);
@@ -1461,7 +1524,8 @@ namespace Example
             try
             {
                 // List all books
-                apiInstance.apiBooksGet(page, size, title, author);
+                array[BookResponse] result = apiInstance.apiBooksGet(page, size, title, author);
+                Debug.WriteLine(result);
             }
             catch (Exception e)
             {
@@ -1484,7 +1548,8 @@ $title = title_example; // String |
 $author = author_example; // String | 
 
 try {
-    $api_instance->apiBooksGet($page, $size, $title, $author);
+    $result = $api_instance->apiBooksGet($page, $size, $title, $author);
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling BooksApi->apiBooksGet: ', $e->getMessage(), PHP_EOL;
 }
@@ -1503,7 +1568,8 @@ my $title = title_example; # String |
 my $author = author_example; # String | 
 
 eval { 
-    $api_instance->apiBooksGet(page => $page, size => $size, title => $title, author => $author);
+    my $result = $api_instance->apiBooksGet(page => $page, size => $size, title => $title, author => $author);
+    print Dumper($result);
 };
 if ($@) {
     warn "Exception when calling BooksApi->apiBooksGet: $@\n";
@@ -1526,7 +1592,8 @@ author = author_example # String |  (optional)
 
 try: 
     # List all books
-    api_instance.api_books_get(page=page, size=size, title=title, author=author)
+    api_response = api_instance.api_books_get(page=page, size=size, title=title, author=author)
+    pprint(api_response)
 except ApiException as e:
     print("Exception when calling BooksApi->apiBooksGet: %s\n" % e)</code></pre>
                             </div>
@@ -1614,9 +1681,53 @@ except ApiException as e:
                             <h3> Status: 200 - List of books </h3>
 
                             <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiBooksGet-200-schema">Schema</a>
+                                </li>
+
                             </ul>
 
                             <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiBooksGet-200-schema">
+                                  <div id='responses-apiBooksGet-200-schema-200' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "List of books",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "type" : "array",
+        "items" : {
+          "$ref" : "#/components/schemas/BookResponse"
+        },
+        "x-content-type" : "application/json"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiBooksGet-200-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiBooksGet-200-schema-200');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiBooksGet-200-schema-data' type='hidden' value=''></input>
+                                </div>
                             </div>
 
                             <h3> Status: 400 - Invalid pagination parameters </h3>
@@ -2108,7 +2219,8 @@ public class BooksApiExample {
         BooksApi apiInstance = new BooksApi();
         Integer id = 56; // Integer | 
         try {
-            apiInstance.apiBooksIdGet(id);
+            BookResponse result = apiInstance.apiBooksIdGet(id);
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling BooksApi#apiBooksIdGet");
             e.printStackTrace();
@@ -2126,7 +2238,8 @@ public class BooksApiExample {
         BooksApi apiInstance = new BooksApi();
         Integer id = 56; // Integer | 
         try {
-            apiInstance.apiBooksIdGet(id);
+            BookResponse result = apiInstance.apiBooksIdGet(id);
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling BooksApi#apiBooksIdGet");
             e.printStackTrace();
@@ -2145,7 +2258,10 @@ BooksApi *apiInstance = [[BooksApi alloc] init];
 
 // Get book by ID
 [apiInstance apiBooksIdGetWith:id
-              completionHandler: ^(NSError* error) {
+              completionHandler: ^(BookResponse output, NSError* error) {
+                            if (output) {
+                                NSLog(@"%@", output);
+                            }
                             if (error) {
                                 NSLog(@"Error: %@", error);
                             }
@@ -2163,7 +2279,7 @@ var callback = function(error, data, response) {
   if (error) {
     console.error(error);
   } else {
-    console.log('API called successfully.');
+    console.log('API called successfully. Returned data: ' + data);
   }
 };
 api.apiBooksIdGet(id, callback);
@@ -2193,7 +2309,8 @@ namespace Example
             try
             {
                 // Get book by ID
-                apiInstance.apiBooksIdGet(id);
+                BookResponse result = apiInstance.apiBooksIdGet(id);
+                Debug.WriteLine(result);
             }
             catch (Exception e)
             {
@@ -2213,7 +2330,8 @@ $api_instance = new Swagger\Client\ApiBooksApi();
 $id = 56; // Integer | 
 
 try {
-    $api_instance->apiBooksIdGet($id);
+    $result = $api_instance->apiBooksIdGet($id);
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling BooksApi->apiBooksIdGet: ', $e->getMessage(), PHP_EOL;
 }
@@ -2229,7 +2347,8 @@ my $api_instance = WWW::SwaggerClient::BooksApi->new();
 my $id = 56; # Integer | 
 
 eval { 
-    $api_instance->apiBooksIdGet(id => $id);
+    my $result = $api_instance->apiBooksIdGet(id => $id);
+    print Dumper($result);
 };
 if ($@) {
     warn "Exception when calling BooksApi->apiBooksIdGet: $@\n";
@@ -2249,7 +2368,8 @@ id = 56 # Integer |
 
 try: 
     # Get book by ID
-    api_instance.api_books_id_get(id)
+    api_response = api_instance.api_books_id_get(id)
+    pprint(api_response)
 except ApiException as e:
     print("Exception when calling BooksApi->apiBooksIdGet: %s\n" % e)</code></pre>
                             </div>
@@ -2292,9 +2412,49 @@ except ApiException as e:
                             <h3> Status: 200 - Book details </h3>
 
                             <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiBooksIdGet-200-schema">Schema</a>
+                                </li>
+
                             </ul>
 
                             <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiBooksIdGet-200-schema">
+                                  <div id='responses-apiBooksIdGet-200-schema-200' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Book details",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/BookResponse"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiBooksIdGet-200-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiBooksIdGet-200-schema-200');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiBooksIdGet-200-schema-data' type='hidden' value=''></input>
+                                </div>
                             </div>
 
                             <h3> Status: 400 - Invalid ID format </h3>
@@ -2469,7 +2629,8 @@ public class BooksApiExample {
         CreateBookRequest body = ; // CreateBookRequest | 
         Integer id = 56; // Integer | 
         try {
-            apiInstance.apiBooksIdPut(body, id);
+            BookResponse result = apiInstance.apiBooksIdPut(body, id);
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling BooksApi#apiBooksIdPut");
             e.printStackTrace();
@@ -2488,7 +2649,8 @@ public class BooksApiExample {
         CreateBookRequest body = ; // CreateBookRequest | 
         Integer id = 56; // Integer | 
         try {
-            apiInstance.apiBooksIdPut(body, id);
+            BookResponse result = apiInstance.apiBooksIdPut(body, id);
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling BooksApi#apiBooksIdPut");
             e.printStackTrace();
@@ -2510,7 +2672,10 @@ BooksApi *apiInstance = [[BooksApi alloc] init];
 // Update a book
 [apiInstance apiBooksIdPutWith:body
     id:id
-              completionHandler: ^(NSError* error) {
+              completionHandler: ^(BookResponse output, NSError* error) {
+                            if (output) {
+                                NSLog(@"%@", output);
+                            }
                             if (error) {
                                 NSLog(@"Error: %@", error);
                             }
@@ -2531,7 +2696,7 @@ var callback = function(error, data, response) {
   if (error) {
     console.error(error);
   } else {
-    console.log('API called successfully.');
+    console.log('API called successfully. Returned data: ' + data);
   }
 };
 api.apiBooksIdPut(bodyid, callback);
@@ -2563,7 +2728,8 @@ namespace Example
             try
             {
                 // Update a book
-                apiInstance.apiBooksIdPut(body, id);
+                BookResponse result = apiInstance.apiBooksIdPut(body, id);
+                Debug.WriteLine(result);
             }
             catch (Exception e)
             {
@@ -2585,7 +2751,8 @@ $body = ; // CreateBookRequest |
 $id = 56; // Integer | 
 
 try {
-    $api_instance->apiBooksIdPut($body, $id);
+    $result = $api_instance->apiBooksIdPut($body, $id);
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling BooksApi->apiBooksIdPut: ', $e->getMessage(), PHP_EOL;
 }
@@ -2603,7 +2770,8 @@ my $body = WWW::SwaggerClient::Object::CreateBookRequest->new(); # CreateBookReq
 my $id = 56; # Integer | 
 
 eval { 
-    $api_instance->apiBooksIdPut(body => $body, id => $id);
+    my $result = $api_instance->apiBooksIdPut(body => $body, id => $id);
+    print Dumper($result);
 };
 if ($@) {
     warn "Exception when calling BooksApi->apiBooksIdPut: $@\n";
@@ -2625,7 +2793,8 @@ id = 56 # Integer |
 
 try: 
     # Update a book
-    api_instance.api_books_id_put(body, id)
+    api_response = api_instance.api_books_id_put(body, id)
+    pprint(api_response)
 except ApiException as e:
     print("Exception when calling BooksApi->apiBooksIdPut: %s\n" % e)</code></pre>
                             </div>
@@ -2711,9 +2880,49 @@ except ApiException as e:
                             <h3> Status: 200 - Book updated </h3>
 
                             <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiBooksIdPut-200-schema">Schema</a>
+                                </li>
+
                             </ul>
 
                             <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiBooksIdPut-200-schema">
+                                  <div id='responses-apiBooksIdPut-200-schema-200' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Book updated",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/BookResponse"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiBooksIdPut-200-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiBooksIdPut-200-schema-200');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiBooksIdPut-200-schema-data' type='hidden' value=''></input>
+                                </div>
                             </div>
 
                             <h3> Status: 400 - Invalid book data, missing category, or invalid ID </h3>
@@ -2742,6 +2951,12 @@ except ApiException as e:
           "value" : {
             "code" : "INVALID_ID",
             "message" : "ID must be a number"
+          }
+        },
+        "ValidationError" : {
+          "value" : {
+            "code" : "VALIDATION_ERROR",
+            "message" : "title: is required"
           }
         },
         "CategoryNotFound" : {
@@ -2957,7 +3172,8 @@ public class BooksApiExample {
         BooksApi apiInstance = new BooksApi();
         CreateBookRequest body = ; // CreateBookRequest | 
         try {
-            apiInstance.apiBooksPost(body);
+            BookResponse result = apiInstance.apiBooksPost(body);
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling BooksApi#apiBooksPost");
             e.printStackTrace();
@@ -2975,7 +3191,8 @@ public class BooksApiExample {
         BooksApi apiInstance = new BooksApi();
         CreateBookRequest body = ; // CreateBookRequest | 
         try {
-            apiInstance.apiBooksPost(body);
+            BookResponse result = apiInstance.apiBooksPost(body);
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling BooksApi#apiBooksPost");
             e.printStackTrace();
@@ -2995,7 +3212,10 @@ BooksApi *apiInstance = [[BooksApi alloc] init];
 
 // Create a new book
 [apiInstance apiBooksPostWith:body
-              completionHandler: ^(NSError* error) {
+              completionHandler: ^(BookResponse output, NSError* error) {
+                            if (output) {
+                                NSLog(@"%@", output);
+                            }
                             if (error) {
                                 NSLog(@"Error: %@", error);
                             }
@@ -3015,7 +3235,7 @@ var callback = function(error, data, response) {
   if (error) {
     console.error(error);
   } else {
-    console.log('API called successfully.');
+    console.log('API called successfully. Returned data: ' + data);
   }
 };
 api.apiBooksPost(body, callback);
@@ -3046,7 +3266,8 @@ namespace Example
             try
             {
                 // Create a new book
-                apiInstance.apiBooksPost(body);
+                BookResponse result = apiInstance.apiBooksPost(body);
+                Debug.WriteLine(result);
             }
             catch (Exception e)
             {
@@ -3067,7 +3288,8 @@ $api_instance = new Swagger\Client\ApiBooksApi();
 $body = ; // CreateBookRequest | 
 
 try {
-    $api_instance->apiBooksPost($body);
+    $result = $api_instance->apiBooksPost($body);
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling BooksApi->apiBooksPost: ', $e->getMessage(), PHP_EOL;
 }
@@ -3084,7 +3306,8 @@ my $api_instance = WWW::SwaggerClient::BooksApi->new();
 my $body = WWW::SwaggerClient::Object::CreateBookRequest->new(); # CreateBookRequest | 
 
 eval { 
-    $api_instance->apiBooksPost(body => $body);
+    my $result = $api_instance->apiBooksPost(body => $body);
+    print Dumper($result);
 };
 if ($@) {
     warn "Exception when calling BooksApi->apiBooksPost: $@\n";
@@ -3105,7 +3328,8 @@ body =  # CreateBookRequest |
 
 try: 
     # Create a new book
-    api_instance.api_books_post(body)
+    api_response = api_instance.api_books_post(body)
+    pprint(api_response)
 except ApiException as e:
     print("Exception when calling BooksApi->apiBooksPost: %s\n" % e)</code></pre>
                             </div>
@@ -3165,9 +3389,49 @@ except ApiException as e:
                             <h3> Status: 201 - Book created </h3>
 
                             <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiBooksPost-201-schema">Schema</a>
+                                </li>
+
                             </ul>
 
                             <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiBooksPost-201-schema">
+                                  <div id='responses-apiBooksPost-201-schema-201' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Book created",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/BookResponse"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiBooksPost-201-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiBooksPost-201-schema-201');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiBooksPost-201-schema-data' type='hidden' value=''></input>
+                                </div>
                             </div>
 
                             <h3> Status: 400 - Invalid book data or missing category </h3>
@@ -3360,7 +3624,8 @@ public class CategoriesApiExample {
         Integer size = 56; // Integer | 
         String name = name_example; // String | 
         try {
-            apiInstance.apiCategoriesGet(page, size, name);
+            array[CategoryResponse] result = apiInstance.apiCategoriesGet(page, size, name);
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling CategoriesApi#apiCategoriesGet");
             e.printStackTrace();
@@ -3380,7 +3645,8 @@ public class CategoriesApiExample {
         Integer size = 56; // Integer | 
         String name = name_example; // String | 
         try {
-            apiInstance.apiCategoriesGet(page, size, name);
+            array[CategoryResponse] result = apiInstance.apiCategoriesGet(page, size, name);
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling CategoriesApi#apiCategoriesGet");
             e.printStackTrace();
@@ -3403,7 +3669,10 @@ CategoriesApi *apiInstance = [[CategoriesApi alloc] init];
 [apiInstance apiCategoriesGetWith:page
     size:size
     name:name
-              completionHandler: ^(NSError* error) {
+              completionHandler: ^(array[CategoryResponse] output, NSError* error) {
+                            if (output) {
+                                NSLog(@"%@", output);
+                            }
                             if (error) {
                                 NSLog(@"Error: %@", error);
                             }
@@ -3424,7 +3693,7 @@ var callback = function(error, data, response) {
   if (error) {
     console.error(error);
   } else {
-    console.log('API called successfully.');
+    console.log('API called successfully. Returned data: ' + data);
   }
 };
 api.apiCategoriesGet(opts, callback);
@@ -3456,7 +3725,8 @@ namespace Example
             try
             {
                 // List all categories
-                apiInstance.apiCategoriesGet(page, size, name);
+                array[CategoryResponse] result = apiInstance.apiCategoriesGet(page, size, name);
+                Debug.WriteLine(result);
             }
             catch (Exception e)
             {
@@ -3478,7 +3748,8 @@ $size = 56; // Integer |
 $name = name_example; // String | 
 
 try {
-    $api_instance->apiCategoriesGet($page, $size, $name);
+    $result = $api_instance->apiCategoriesGet($page, $size, $name);
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling CategoriesApi->apiCategoriesGet: ', $e->getMessage(), PHP_EOL;
 }
@@ -3496,7 +3767,8 @@ my $size = 56; # Integer |
 my $name = name_example; # String | 
 
 eval { 
-    $api_instance->apiCategoriesGet(page => $page, size => $size, name => $name);
+    my $result = $api_instance->apiCategoriesGet(page => $page, size => $size, name => $name);
+    print Dumper($result);
 };
 if ($@) {
     warn "Exception when calling CategoriesApi->apiCategoriesGet: $@\n";
@@ -3518,7 +3790,8 @@ name = name_example # String |  (optional)
 
 try: 
     # List all categories
-    api_instance.api_categories_get(page=page, size=size, name=name)
+    api_response = api_instance.api_categories_get(page=page, size=size, name=name)
+    pprint(api_response)
 except ApiException as e:
     print("Exception when calling CategoriesApi->apiCategoriesGet: %s\n" % e)</code></pre>
                             </div>
@@ -3590,9 +3863,53 @@ except ApiException as e:
                             <h3> Status: 200 - List of categories </h3>
 
                             <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiCategoriesGet-200-schema">Schema</a>
+                                </li>
+
                             </ul>
 
                             <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiCategoriesGet-200-schema">
+                                  <div id='responses-apiCategoriesGet-200-schema-200' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "List of categories",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "type" : "array",
+        "items" : {
+          "$ref" : "#/components/schemas/CategoryResponse"
+        },
+        "x-content-type" : "application/json"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiCategoriesGet-200-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiCategoriesGet-200-schema-200');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiCategoriesGet-200-schema-data' type='hidden' value=''></input>
+                                </div>
                             </div>
 
                             <h3> Status: 400 - Invalid pagination parameters </h3>
@@ -4136,7 +4453,8 @@ public class CategoriesApiExample {
         CategoriesApi apiInstance = new CategoriesApi();
         Integer id = 56; // Integer | 
         try {
-            apiInstance.apiCategoriesIdGet(id);
+            CategoryResponse result = apiInstance.apiCategoriesIdGet(id);
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling CategoriesApi#apiCategoriesIdGet");
             e.printStackTrace();
@@ -4154,7 +4472,8 @@ public class CategoriesApiExample {
         CategoriesApi apiInstance = new CategoriesApi();
         Integer id = 56; // Integer | 
         try {
-            apiInstance.apiCategoriesIdGet(id);
+            CategoryResponse result = apiInstance.apiCategoriesIdGet(id);
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling CategoriesApi#apiCategoriesIdGet");
             e.printStackTrace();
@@ -4173,7 +4492,10 @@ CategoriesApi *apiInstance = [[CategoriesApi alloc] init];
 
 // Get category by ID
 [apiInstance apiCategoriesIdGetWith:id
-              completionHandler: ^(NSError* error) {
+              completionHandler: ^(CategoryResponse output, NSError* error) {
+                            if (output) {
+                                NSLog(@"%@", output);
+                            }
                             if (error) {
                                 NSLog(@"Error: %@", error);
                             }
@@ -4191,7 +4513,7 @@ var callback = function(error, data, response) {
   if (error) {
     console.error(error);
   } else {
-    console.log('API called successfully.');
+    console.log('API called successfully. Returned data: ' + data);
   }
 };
 api.apiCategoriesIdGet(id, callback);
@@ -4221,7 +4543,8 @@ namespace Example
             try
             {
                 // Get category by ID
-                apiInstance.apiCategoriesIdGet(id);
+                CategoryResponse result = apiInstance.apiCategoriesIdGet(id);
+                Debug.WriteLine(result);
             }
             catch (Exception e)
             {
@@ -4241,7 +4564,8 @@ $api_instance = new Swagger\Client\ApiCategoriesApi();
 $id = 56; // Integer | 
 
 try {
-    $api_instance->apiCategoriesIdGet($id);
+    $result = $api_instance->apiCategoriesIdGet($id);
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling CategoriesApi->apiCategoriesIdGet: ', $e->getMessage(), PHP_EOL;
 }
@@ -4257,7 +4581,8 @@ my $api_instance = WWW::SwaggerClient::CategoriesApi->new();
 my $id = 56; # Integer | 
 
 eval { 
-    $api_instance->apiCategoriesIdGet(id => $id);
+    my $result = $api_instance->apiCategoriesIdGet(id => $id);
+    print Dumper($result);
 };
 if ($@) {
     warn "Exception when calling CategoriesApi->apiCategoriesIdGet: $@\n";
@@ -4277,7 +4602,8 @@ id = 56 # Integer |
 
 try: 
     # Get category by ID
-    api_instance.api_categories_id_get(id)
+    api_response = api_instance.api_categories_id_get(id)
+    pprint(api_response)
 except ApiException as e:
     print("Exception when calling CategoriesApi->apiCategoriesIdGet: %s\n" % e)</code></pre>
                             </div>
@@ -4320,9 +4646,49 @@ except ApiException as e:
                             <h3> Status: 200 - Category details </h3>
 
                             <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiCategoriesIdGet-200-schema">Schema</a>
+                                </li>
+
                             </ul>
 
                             <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiCategoriesIdGet-200-schema">
+                                  <div id='responses-apiCategoriesIdGet-200-schema-200' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Category details",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/CategoryResponse"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiCategoriesIdGet-200-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiCategoriesIdGet-200-schema-200');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiCategoriesIdGet-200-schema-data' type='hidden' value=''></input>
+                                </div>
                             </div>
 
                             <h3> Status: 400 - Invalid ID format </h3>
@@ -4497,7 +4863,8 @@ public class CategoriesApiExample {
         CreateCategoryRequest body = ; // CreateCategoryRequest | 
         Integer id = 56; // Integer | 
         try {
-            apiInstance.apiCategoriesIdPut(body, id);
+            CategoryResponse result = apiInstance.apiCategoriesIdPut(body, id);
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling CategoriesApi#apiCategoriesIdPut");
             e.printStackTrace();
@@ -4516,7 +4883,8 @@ public class CategoriesApiExample {
         CreateCategoryRequest body = ; // CreateCategoryRequest | 
         Integer id = 56; // Integer | 
         try {
-            apiInstance.apiCategoriesIdPut(body, id);
+            CategoryResponse result = apiInstance.apiCategoriesIdPut(body, id);
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling CategoriesApi#apiCategoriesIdPut");
             e.printStackTrace();
@@ -4538,7 +4906,10 @@ CategoriesApi *apiInstance = [[CategoriesApi alloc] init];
 // Update a category
 [apiInstance apiCategoriesIdPutWith:body
     id:id
-              completionHandler: ^(NSError* error) {
+              completionHandler: ^(CategoryResponse output, NSError* error) {
+                            if (output) {
+                                NSLog(@"%@", output);
+                            }
                             if (error) {
                                 NSLog(@"Error: %@", error);
                             }
@@ -4559,7 +4930,7 @@ var callback = function(error, data, response) {
   if (error) {
     console.error(error);
   } else {
-    console.log('API called successfully.');
+    console.log('API called successfully. Returned data: ' + data);
   }
 };
 api.apiCategoriesIdPut(bodyid, callback);
@@ -4591,7 +4962,8 @@ namespace Example
             try
             {
                 // Update a category
-                apiInstance.apiCategoriesIdPut(body, id);
+                CategoryResponse result = apiInstance.apiCategoriesIdPut(body, id);
+                Debug.WriteLine(result);
             }
             catch (Exception e)
             {
@@ -4613,7 +4985,8 @@ $body = ; // CreateCategoryRequest |
 $id = 56; // Integer | 
 
 try {
-    $api_instance->apiCategoriesIdPut($body, $id);
+    $result = $api_instance->apiCategoriesIdPut($body, $id);
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling CategoriesApi->apiCategoriesIdPut: ', $e->getMessage(), PHP_EOL;
 }
@@ -4631,7 +5004,8 @@ my $body = WWW::SwaggerClient::Object::CreateCategoryRequest->new(); # CreateCat
 my $id = 56; # Integer | 
 
 eval { 
-    $api_instance->apiCategoriesIdPut(body => $body, id => $id);
+    my $result = $api_instance->apiCategoriesIdPut(body => $body, id => $id);
+    print Dumper($result);
 };
 if ($@) {
     warn "Exception when calling CategoriesApi->apiCategoriesIdPut: $@\n";
@@ -4653,7 +5027,8 @@ id = 56 # Integer |
 
 try: 
     # Update a category
-    api_instance.api_categories_id_put(body, id)
+    api_response = api_instance.api_categories_id_put(body, id)
+    pprint(api_response)
 except ApiException as e:
     print("Exception when calling CategoriesApi->apiCategoriesIdPut: %s\n" % e)</code></pre>
                             </div>
@@ -4739,9 +5114,49 @@ except ApiException as e:
                             <h3> Status: 200 - Category updated </h3>
 
                             <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiCategoriesIdPut-200-schema">Schema</a>
+                                </li>
+
                             </ul>
 
                             <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiCategoriesIdPut-200-schema">
+                                  <div id='responses-apiCategoriesIdPut-200-schema-200' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Category updated",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/CategoryResponse"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiCategoriesIdPut-200-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiCategoriesIdPut-200-schema-200');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiCategoriesIdPut-200-schema-data' type='hidden' value=''></input>
+                                </div>
                             </div>
 
                             <h3> Status: 400 - Invalid category data or ID </h3>
@@ -4985,7 +5400,8 @@ public class CategoriesApiExample {
         CategoriesApi apiInstance = new CategoriesApi();
         CreateCategoryRequest body = ; // CreateCategoryRequest | 
         try {
-            apiInstance.apiCategoriesPost(body);
+            CategoryResponse result = apiInstance.apiCategoriesPost(body);
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling CategoriesApi#apiCategoriesPost");
             e.printStackTrace();
@@ -5003,7 +5419,8 @@ public class CategoriesApiExample {
         CategoriesApi apiInstance = new CategoriesApi();
         CreateCategoryRequest body = ; // CreateCategoryRequest | 
         try {
-            apiInstance.apiCategoriesPost(body);
+            CategoryResponse result = apiInstance.apiCategoriesPost(body);
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling CategoriesApi#apiCategoriesPost");
             e.printStackTrace();
@@ -5023,7 +5440,10 @@ CategoriesApi *apiInstance = [[CategoriesApi alloc] init];
 
 // Create a new category
 [apiInstance apiCategoriesPostWith:body
-              completionHandler: ^(NSError* error) {
+              completionHandler: ^(CategoryResponse output, NSError* error) {
+                            if (output) {
+                                NSLog(@"%@", output);
+                            }
                             if (error) {
                                 NSLog(@"Error: %@", error);
                             }
@@ -5043,7 +5463,7 @@ var callback = function(error, data, response) {
   if (error) {
     console.error(error);
   } else {
-    console.log('API called successfully.');
+    console.log('API called successfully. Returned data: ' + data);
   }
 };
 api.apiCategoriesPost(body, callback);
@@ -5074,7 +5494,8 @@ namespace Example
             try
             {
                 // Create a new category
-                apiInstance.apiCategoriesPost(body);
+                CategoryResponse result = apiInstance.apiCategoriesPost(body);
+                Debug.WriteLine(result);
             }
             catch (Exception e)
             {
@@ -5095,7 +5516,8 @@ $api_instance = new Swagger\Client\ApiCategoriesApi();
 $body = ; // CreateCategoryRequest | 
 
 try {
-    $api_instance->apiCategoriesPost($body);
+    $result = $api_instance->apiCategoriesPost($body);
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling CategoriesApi->apiCategoriesPost: ', $e->getMessage(), PHP_EOL;
 }
@@ -5112,7 +5534,8 @@ my $api_instance = WWW::SwaggerClient::CategoriesApi->new();
 my $body = WWW::SwaggerClient::Object::CreateCategoryRequest->new(); # CreateCategoryRequest | 
 
 eval { 
-    $api_instance->apiCategoriesPost(body => $body);
+    my $result = $api_instance->apiCategoriesPost(body => $body);
+    print Dumper($result);
 };
 if ($@) {
     warn "Exception when calling CategoriesApi->apiCategoriesPost: $@\n";
@@ -5133,7 +5556,8 @@ body =  # CreateCategoryRequest |
 
 try: 
     # Create a new category
-    api_instance.api_categories_post(body)
+    api_response = api_instance.api_categories_post(body)
+    pprint(api_response)
 except ApiException as e:
     print("Exception when calling CategoriesApi->apiCategoriesPost: %s\n" % e)</code></pre>
                             </div>
@@ -5193,9 +5617,49 @@ except ApiException as e:
                             <h3> Status: 201 - Category created </h3>
 
                             <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiCategoriesPost-201-schema">Schema</a>
+                                </li>
+
                             </ul>
 
                             <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiCategoriesPost-201-schema">
+                                  <div id='responses-apiCategoriesPost-201-schema-201' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Category created",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/CategoryResponse"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiCategoriesPost-201-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiCategoriesPost-201-schema-201');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiCategoriesPost-201-schema-data' type='hidden' value=''></input>
+                                </div>
                             </div>
 
                             <h3> Status: 400 - Invalid category data </h3>
@@ -5382,7 +5846,8 @@ public class CustomersApiExample {
         String email = email_example; // String | Filter by exact email address for data protection and precise identification
         String name = name_example; // String | Filter by partial name (case-insensitive)
         try {
-            apiInstance.apiCustomersGet(page, size, email, name);
+            array[CustomerResponse] result = apiInstance.apiCustomersGet(page, size, email, name);
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling CustomersApi#apiCustomersGet");
             e.printStackTrace();
@@ -5403,7 +5868,8 @@ public class CustomersApiExample {
         String email = email_example; // String | Filter by exact email address for data protection and precise identification
         String name = name_example; // String | Filter by partial name (case-insensitive)
         try {
-            apiInstance.apiCustomersGet(page, size, email, name);
+            array[CustomerResponse] result = apiInstance.apiCustomersGet(page, size, email, name);
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling CustomersApi#apiCustomersGet");
             e.printStackTrace();
@@ -5429,7 +5895,10 @@ CustomersApi *apiInstance = [[CustomersApi alloc] init];
     size:size
     email:email
     name:name
-              completionHandler: ^(NSError* error) {
+              completionHandler: ^(array[CustomerResponse] output, NSError* error) {
+                            if (output) {
+                                NSLog(@"%@", output);
+                            }
                             if (error) {
                                 NSLog(@"Error: %@", error);
                             }
@@ -5453,7 +5922,7 @@ var callback = function(error, data, response) {
   if (error) {
     console.error(error);
   } else {
-    console.log('API called successfully.');
+    console.log('API called successfully. Returned data: ' + data);
   }
 };
 api.apiCustomersGet(opts, callback);
@@ -5487,7 +5956,8 @@ namespace Example
             try
             {
                 // List all customers
-                apiInstance.apiCustomersGet(page, size, email, name);
+                array[CustomerResponse] result = apiInstance.apiCustomersGet(page, size, email, name);
+                Debug.WriteLine(result);
             }
             catch (Exception e)
             {
@@ -5511,7 +5981,8 @@ $email = email_example; // String | Filter by exact email address for data prote
 $name = name_example; // String | Filter by partial name (case-insensitive)
 
 try {
-    $api_instance->apiCustomersGet($page, $size, $email, $name);
+    $result = $api_instance->apiCustomersGet($page, $size, $email, $name);
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling CustomersApi->apiCustomersGet: ', $e->getMessage(), PHP_EOL;
 }
@@ -5531,7 +6002,8 @@ my $email = email_example; # String | Filter by exact email address for data pro
 my $name = name_example; # String | Filter by partial name (case-insensitive)
 
 eval { 
-    $api_instance->apiCustomersGet(page => $page, size => $size, email => $email, name => $name);
+    my $result = $api_instance->apiCustomersGet(page => $page, size => $size, email => $email, name => $name);
+    print Dumper($result);
 };
 if ($@) {
     warn "Exception when calling CustomersApi->apiCustomersGet: $@\n";
@@ -5555,7 +6027,8 @@ name = name_example # String | Filter by partial name (case-insensitive) (option
 
 try: 
     # List all customers
-    api_instance.api_customers_get(page=page, size=size, email=email, name=name)
+    api_response = api_instance.api_customers_get(page=page, size=size, email=email, name=name)
+    pprint(api_response)
 except ApiException as e:
     print("Exception when calling CustomersApi->apiCustomersGet: %s\n" % e)</code></pre>
                             </div>
@@ -5649,9 +6122,53 @@ except ApiException as e:
                             <h3> Status: 200 - List of customers </h3>
 
                             <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiCustomersGet-200-schema">Schema</a>
+                                </li>
+
                             </ul>
 
                             <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiCustomersGet-200-schema">
+                                  <div id='responses-apiCustomersGet-200-schema-200' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "List of customers",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "type" : "array",
+        "items" : {
+          "$ref" : "#/components/schemas/CustomerResponse"
+        },
+        "x-content-type" : "application/json"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiCustomersGet-200-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiCustomersGet-200-schema-200');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiCustomersGet-200-schema-data' type='hidden' value=''></input>
+                                </div>
                             </div>
 
                             <h3> Status: 400 - Invalid pagination or filter parameters </h3>
@@ -6154,7 +6671,8 @@ public class CustomersApiExample {
         CustomersApi apiInstance = new CustomersApi();
         Integer id = 56; // Integer | 
         try {
-            apiInstance.apiCustomersIdGet(id);
+            CustomerResponse result = apiInstance.apiCustomersIdGet(id);
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling CustomersApi#apiCustomersIdGet");
             e.printStackTrace();
@@ -6172,7 +6690,8 @@ public class CustomersApiExample {
         CustomersApi apiInstance = new CustomersApi();
         Integer id = 56; // Integer | 
         try {
-            apiInstance.apiCustomersIdGet(id);
+            CustomerResponse result = apiInstance.apiCustomersIdGet(id);
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling CustomersApi#apiCustomersIdGet");
             e.printStackTrace();
@@ -6192,7 +6711,10 @@ CustomersApi *apiInstance = [[CustomersApi alloc] init];
 
 // Get customer by ID
 [apiInstance apiCustomersIdGetWith:id
-              completionHandler: ^(NSError* error) {
+              completionHandler: ^(CustomerResponse output, NSError* error) {
+                            if (output) {
+                                NSLog(@"%@", output);
+                            }
                             if (error) {
                                 NSLog(@"Error: %@", error);
                             }
@@ -6212,7 +6734,7 @@ var callback = function(error, data, response) {
   if (error) {
     console.error(error);
   } else {
-    console.log('API called successfully.');
+    console.log('API called successfully. Returned data: ' + data);
   }
 };
 api.apiCustomersIdGet(id, callback);
@@ -6243,7 +6765,8 @@ namespace Example
             try
             {
                 // Get customer by ID
-                apiInstance.apiCustomersIdGet(id);
+                CustomerResponse result = apiInstance.apiCustomersIdGet(id);
+                Debug.WriteLine(result);
             }
             catch (Exception e)
             {
@@ -6264,7 +6787,8 @@ $api_instance = new Swagger\Client\ApiCustomersApi();
 $id = 56; // Integer | 
 
 try {
-    $api_instance->apiCustomersIdGet($id);
+    $result = $api_instance->apiCustomersIdGet($id);
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling CustomersApi->apiCustomersIdGet: ', $e->getMessage(), PHP_EOL;
 }
@@ -6281,7 +6805,8 @@ my $api_instance = WWW::SwaggerClient::CustomersApi->new();
 my $id = 56; # Integer | 
 
 eval { 
-    $api_instance->apiCustomersIdGet(id => $id);
+    my $result = $api_instance->apiCustomersIdGet(id => $id);
+    print Dumper($result);
 };
 if ($@) {
     warn "Exception when calling CustomersApi->apiCustomersIdGet: $@\n";
@@ -6302,7 +6827,8 @@ id = 56 # Integer |
 
 try: 
     # Get customer by ID
-    api_instance.api_customers_id_get(id)
+    api_response = api_instance.api_customers_id_get(id)
+    pprint(api_response)
 except ApiException as e:
     print("Exception when calling CustomersApi->apiCustomersIdGet: %s\n" % e)</code></pre>
                             </div>
@@ -6345,9 +6871,49 @@ except ApiException as e:
                             <h3> Status: 200 - Customer details </h3>
 
                             <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiCustomersIdGet-200-schema">Schema</a>
+                                </li>
+
                             </ul>
 
                             <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiCustomersIdGet-200-schema">
+                                  <div id='responses-apiCustomersIdGet-200-schema-200' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Customer details",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/CustomerResponse"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiCustomersIdGet-200-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiCustomersIdGet-200-schema-200');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiCustomersIdGet-200-schema-data' type='hidden' value=''></input>
+                                </div>
                             </div>
 
                             <h3> Status: 400 - Invalid ID format </h3>
@@ -6530,7 +7096,8 @@ public class CustomersApiExample {
         UpdateCustomerRequest body = ; // UpdateCustomerRequest | 
         Integer id = 56; // Integer | 
         try {
-            apiInstance.apiCustomersIdPut(body, id);
+            CustomerResponse result = apiInstance.apiCustomersIdPut(body, id);
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling CustomersApi#apiCustomersIdPut");
             e.printStackTrace();
@@ -6549,7 +7116,8 @@ public class CustomersApiExample {
         UpdateCustomerRequest body = ; // UpdateCustomerRequest | 
         Integer id = 56; // Integer | 
         try {
-            apiInstance.apiCustomersIdPut(body, id);
+            CustomerResponse result = apiInstance.apiCustomersIdPut(body, id);
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling CustomersApi#apiCustomersIdPut");
             e.printStackTrace();
@@ -6571,7 +7139,10 @@ CustomersApi *apiInstance = [[CustomersApi alloc] init];
 // Update customer information
 [apiInstance apiCustomersIdPutWith:body
     id:id
-              completionHandler: ^(NSError* error) {
+              completionHandler: ^(CustomerResponse output, NSError* error) {
+                            if (output) {
+                                NSLog(@"%@", output);
+                            }
                             if (error) {
                                 NSLog(@"Error: %@", error);
                             }
@@ -6592,7 +7163,7 @@ var callback = function(error, data, response) {
   if (error) {
     console.error(error);
   } else {
-    console.log('API called successfully.');
+    console.log('API called successfully. Returned data: ' + data);
   }
 };
 api.apiCustomersIdPut(bodyid, callback);
@@ -6624,7 +7195,8 @@ namespace Example
             try
             {
                 // Update customer information
-                apiInstance.apiCustomersIdPut(body, id);
+                CustomerResponse result = apiInstance.apiCustomersIdPut(body, id);
+                Debug.WriteLine(result);
             }
             catch (Exception e)
             {
@@ -6646,7 +7218,8 @@ $body = ; // UpdateCustomerRequest |
 $id = 56; // Integer | 
 
 try {
-    $api_instance->apiCustomersIdPut($body, $id);
+    $result = $api_instance->apiCustomersIdPut($body, $id);
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling CustomersApi->apiCustomersIdPut: ', $e->getMessage(), PHP_EOL;
 }
@@ -6664,7 +7237,8 @@ my $body = WWW::SwaggerClient::Object::UpdateCustomerRequest->new(); # UpdateCus
 my $id = 56; # Integer | 
 
 eval { 
-    $api_instance->apiCustomersIdPut(body => $body, id => $id);
+    my $result = $api_instance->apiCustomersIdPut(body => $body, id => $id);
+    print Dumper($result);
 };
 if ($@) {
     warn "Exception when calling CustomersApi->apiCustomersIdPut: $@\n";
@@ -6686,7 +7260,8 @@ id = 56 # Integer |
 
 try: 
     # Update customer information
-    api_instance.api_customers_id_put(body, id)
+    api_response = api_instance.api_customers_id_put(body, id)
+    pprint(api_response)
 except ApiException as e:
     print("Exception when calling CustomersApi->apiCustomersIdPut: %s\n" % e)</code></pre>
                             </div>
@@ -6772,9 +7347,49 @@ except ApiException as e:
                             <h3> Status: 200 - Customer updated </h3>
 
                             <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiCustomersIdPut-200-schema">Schema</a>
+                                </li>
+
                             </ul>
 
                             <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiCustomersIdPut-200-schema">
+                                  <div id='responses-apiCustomersIdPut-200-schema-200' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Customer updated",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/CustomerResponse"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiCustomersIdPut-200-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiCustomersIdPut-200-schema-200');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiCustomersIdPut-200-schema-data' type='hidden' value=''></input>
+                                </div>
                             </div>
 
                             <h3> Status: 400 - Invalid customer data or ID </h3>
@@ -7018,7 +7633,8 @@ public class CustomersApiExample {
         CustomersApi apiInstance = new CustomersApi();
         CreateCustomerRequest body = ; // CreateCustomerRequest | 
         try {
-            apiInstance.apiCustomersPost(body);
+            CustomerResponse result = apiInstance.apiCustomersPost(body);
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling CustomersApi#apiCustomersPost");
             e.printStackTrace();
@@ -7036,7 +7652,8 @@ public class CustomersApiExample {
         CustomersApi apiInstance = new CustomersApi();
         CreateCustomerRequest body = ; // CreateCustomerRequest | 
         try {
-            apiInstance.apiCustomersPost(body);
+            CustomerResponse result = apiInstance.apiCustomersPost(body);
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling CustomersApi#apiCustomersPost");
             e.printStackTrace();
@@ -7056,7 +7673,10 @@ CustomersApi *apiInstance = [[CustomersApi alloc] init];
 
 // Register a new customer
 [apiInstance apiCustomersPostWith:body
-              completionHandler: ^(NSError* error) {
+              completionHandler: ^(CustomerResponse output, NSError* error) {
+                            if (output) {
+                                NSLog(@"%@", output);
+                            }
                             if (error) {
                                 NSLog(@"Error: %@", error);
                             }
@@ -7076,7 +7696,7 @@ var callback = function(error, data, response) {
   if (error) {
     console.error(error);
   } else {
-    console.log('API called successfully.');
+    console.log('API called successfully. Returned data: ' + data);
   }
 };
 api.apiCustomersPost(body, callback);
@@ -7107,7 +7727,8 @@ namespace Example
             try
             {
                 // Register a new customer
-                apiInstance.apiCustomersPost(body);
+                CustomerResponse result = apiInstance.apiCustomersPost(body);
+                Debug.WriteLine(result);
             }
             catch (Exception e)
             {
@@ -7128,7 +7749,8 @@ $api_instance = new Swagger\Client\ApiCustomersApi();
 $body = ; // CreateCustomerRequest | 
 
 try {
-    $api_instance->apiCustomersPost($body);
+    $result = $api_instance->apiCustomersPost($body);
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling CustomersApi->apiCustomersPost: ', $e->getMessage(), PHP_EOL;
 }
@@ -7145,7 +7767,8 @@ my $api_instance = WWW::SwaggerClient::CustomersApi->new();
 my $body = WWW::SwaggerClient::Object::CreateCustomerRequest->new(); # CreateCustomerRequest | 
 
 eval { 
-    $api_instance->apiCustomersPost(body => $body);
+    my $result = $api_instance->apiCustomersPost(body => $body);
+    print Dumper($result);
 };
 if ($@) {
     warn "Exception when calling CustomersApi->apiCustomersPost: $@\n";
@@ -7166,7 +7789,8 @@ body =  # CreateCustomerRequest |
 
 try: 
     # Register a new customer
-    api_instance.api_customers_post(body)
+    api_response = api_instance.api_customers_post(body)
+    pprint(api_response)
 except ApiException as e:
     print("Exception when calling CustomersApi->apiCustomersPost: %s\n" % e)</code></pre>
                             </div>
@@ -7226,9 +7850,49 @@ except ApiException as e:
                             <h3> Status: 201 - Customer created </h3>
 
                             <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiCustomersPost-201-schema">Schema</a>
+                                </li>
+
                             </ul>
 
                             <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiCustomersPost-201-schema">
+                                  <div id='responses-apiCustomersPost-201-schema-201' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Customer created",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/CustomerResponse"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiCustomersPost-201-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiCustomersPost-201-schema-201');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiCustomersPost-201-schema-data' type='hidden' value=''></input>
+                                </div>
                             </div>
 
                             <h3> Status: 400 - Invalid input data </h3>

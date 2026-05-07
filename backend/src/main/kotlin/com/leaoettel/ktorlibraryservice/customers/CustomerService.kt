@@ -8,11 +8,11 @@ class CustomerService(
         return BCrypt.withDefaults().hashToString(12, password.toCharArray())
     }
 
-    suspend fun createCustomer(request: CreateCustomerRequest): CustomerResult {
+    suspend fun createCustomer(request: CreateCustomerRequest): CustomerWriteResult {
         val normalizedEmail = request.email.lowercase().trim()
         // Check if email already exists
         if (repository.findCustomerByEmail(normalizedEmail) != null) {
-            return CustomerResult.AlreadyExists
+            return CustomerWriteResult.Error.AlreadyExists
         }
 
         val hashedPw = hashPassword(request.password)
@@ -21,7 +21,7 @@ class CustomerService(
 
         val savedCustomer = repository.save(customerEntity)
 
-        return CustomerResult.Success(savedCustomer.toCustomerResponse())
+        return CustomerWriteResult.Success(savedCustomer.toCustomerResponse())
     }
 
     suspend fun getAllCustomers(
@@ -29,34 +29,34 @@ class CustomerService(
         size: Int? = null,
         email: String? = null,
         name: String? = null,
-    ): CustomerResult {
+    ): CustomerReadResult {
         if (page != null && page < 1) {
-            return CustomerResult.InvalidParameters("Page must be greater than or equal to 1")
+            return CustomerReadResult.Error.InvalidParameters("Page must be greater than or equal to 1")
         }
         if (size != null && (size < 1 || size > 100)) {
-            return CustomerResult.InvalidParameters("Size must be between 1 and 100")
+            return CustomerReadResult.Error.InvalidParameters("Size must be between 1 and 100")
         }
         val normalizedEmail = email?.lowercase()?.trim()
         val customers = repository.findAll(page, size, normalizedEmail, name).map { it.toCustomerResponse() }
-        return CustomerResult.ListSuccess(customers)
+        return CustomerReadResult.ListSuccess(customers)
     }
 
-    suspend fun getCustomerById(id: Int): CustomerResult {
-        val customerEntity = repository.findCustomerById(id) ?: return CustomerResult.NotFound
-        return CustomerResult.Success(customerEntity.toCustomerResponse())
+    suspend fun getCustomerById(id: Int): CustomerReadResult {
+        val customerEntity = repository.findCustomerById(id) ?: return CustomerReadResult.Error.NotFound
+        return CustomerReadResult.Success(customerEntity.toCustomerResponse())
     }
 
     suspend fun updateCustomer(
         id: Int,
         request: UpdateCustomerRequest,
-    ): CustomerResult {
+    ): CustomerWriteResult {
         val normalizedEmail = request.email?.lowercase()?.trim()
 
         // Check if new email already exists for other user
         normalizedEmail?.let { newEmail ->
             val existing = repository.findCustomerByEmail(newEmail)
             if (existing != null && existing.id != id) {
-                return CustomerResult.AlreadyExists
+                return CustomerWriteResult.Error.AlreadyExists
             }
         }
 
@@ -68,17 +68,17 @@ class CustomerService(
             // Return updated customer
             val entity = repository.findCustomerById(id)
             if (entity != null) {
-                CustomerResult.Success(entity.toCustomerResponse())
+                CustomerWriteResult.Success(entity.toCustomerResponse())
             } else {
-                CustomerResult.NotFound
+                CustomerWriteResult.Error.NotFound
             }
         } else {
-            CustomerResult.NotFound
+            CustomerWriteResult.Error.NotFound
         }
     }
 
-    suspend fun deleteCustomerByID(id: Int): CustomerResult {
+    suspend fun deleteCustomerByID(id: Int): CustomerWriteResult {
         val deleted = repository.delete(id)
-        return if (deleted) CustomerResult.Deleted else CustomerResult.NotFound
+        return if (deleted) CustomerWriteResult.Deleted else CustomerWriteResult.Error.NotFound
     }
 }

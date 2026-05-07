@@ -29,8 +29,8 @@ describe('LoginView.vue', () => {
       messages: {
         en: {
           errors: {
-            fieldRequired: 'errors.fieldRequired',
-            invalidEmail: 'errors.invalidEmail'
+            FIELD_REQUIRED: 'errors.FIELD_REQUIRED',
+            INVALID_EMAIL: 'errors.INVALID_EMAIL'
           },
           login: {
             title: 'login.title',
@@ -55,7 +55,7 @@ describe('LoginView.vue', () => {
     
     // In the view, validateEmail is called via watcher or directly during login.
     // Since we mocked debounce, it should happen immediately.
-    expect(wrapper.text()).toContain('errors.invalidEmail');
+    expect(wrapper.text()).toContain('errors.INVALID_EMAIL');
   });
 
   it('should call the login process in the store', async () => {

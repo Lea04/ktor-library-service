@@ -1,5 +1,6 @@
 package com.leaoettel.ktorlibraryservice.plugins
 
+import com.leaoettel.ktorlibraryservice.shared.ErrorResponse
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
 import io.ktor.server.application.install

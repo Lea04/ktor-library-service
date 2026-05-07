@@ -48,66 +48,46 @@ api.interceptors.response.use(
 
     if (!error.response) {
       // Network error (server unreachable)
-      errorStore.setError(t('errors.serverUnreachable'), true);
+      errorStore.setError(t('errors.SERVER_UNREACHABLE'), true);
     } else {
       const status = error.response.status;
-      const errorCode = error.response.data.code;
+      const data = error.response.data;
+      const errorCode = data?.code;
+      const errorMessage = data?.message;
 
-      switch (status) {
-        case 400:
-          if (errorCode === 'CATEGORY_NOT_FOUND') {
-            errorStore.setError(t('errors.categoryNotFound'));
-          } else if (errorCode === 'VALIDATION_ERROR') {
-            errorStore.setError(t('errors.validationError', { details: error.response.data.message }));
-          } else if (errorCode === 'INVALID_ID') {
-            errorStore.setError(t('errors.invalidId'));
-          } else {
-            errorStore.setError(t('errors.badRequest'));
-          }
-          break;
-        case 401:
-          if (errorCode === 'INVALID_CREDENTIALS') {
-            errorStore.setError(t('errors.invalidCredentials'));
-          } else {
-            errorStore.setError(t('errors.unauthorized'));
-          }
-          const authStore = useAuthStore();
-          authStore.logout();
-          router.push({ name: 'login' });
-          break;
-        case 404:
-          if (errorCode === 'BOOK_NOT_FOUND') {
-            errorStore.setError(t('errors.bookNotFound'));
-          } else if (errorCode === 'CUSTOMER_NOT_FOUND') {
-            errorStore.setError(t('errors.customerNotFound'));
-          } else if (errorCode === 'CATEGORY_NOT_FOUND') {
-            errorStore.setError(t('errors.categoryNotFound'));
-          } else {
-            errorStore.setError(t('errors.notFound'));
-          }
-          break;
-        case 409:
-          if (errorCode === 'EMAIL_ALREADY_IN_USE') {
-            errorStore.setError(t('errors.emailAlreadyInUse'));
-          } else if (errorCode === 'CATEGORY_ALREADY_EXISTS') {
-            errorStore.setError(t('errors.categoryAlreadyExists'));
-          } else if (errorCode === 'CATEGORY_IN_USE') {
-            errorStore.setError(t('errors.categoryInUse'));
-          } else if (errorCode === 'BOOK_ALREADY_EXISTS') {
-            errorStore.setError(t('errors.bookAlreadyExists'));
-          } else if (errorCode === 'CONFLICT') {
-            errorStore.setError(t('errors.conflict'));
-          } else {
-            errorStore.setError(t('errors.conflict'));
-          }
-          break;
-        case 500:
-          errorStore.setError(t('errors.internalServerError'));
-          break;
-        default:
-          if (status >= 500) {
-            errorStore.setError(t('errors.internalServerError'));
-          }
+      // Handle 401 Unauthorized globally
+      if (status === 401) {
+        const authStore = useAuthStore();
+        authStore.logout();
+        router.push({ name: 'login' });
+        
+        const i18nKey = errorCode && i18n.global.te(`errors.${errorCode}`) 
+          ? `errors.${errorCode}` 
+          : 'errors.UNAUTHORIZED';
+        errorStore.setError(t(i18nKey));
+        return Promise.reject(error);
+      }
+
+      // Check if we have a specific error code that exists in our translations
+      if (errorCode && i18n.global.te(`errors.${errorCode}`)) {
+        errorStore.setError(t(`errors.${errorCode}`, { details: errorMessage }));
+      } else {
+        // Fallback to status-based generic errors
+        switch (status) {
+          case 400:
+            errorStore.setError(t('errors.BAD_REQUEST'));
+            break;
+          case 404:
+            errorStore.setError(t('errors.NOT_FOUND'));
+            break;
+          case 409:
+            errorStore.setError(t('errors.CONFLICT'));
+            break;
+          case 500:
+          default:
+            errorStore.setError(t('errors.INTERNAL_SERVER_ERROR'));
+            break;
+        }
       }
     }
     return Promise.reject(error);

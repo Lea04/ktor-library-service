@@ -10,7 +10,7 @@ class AuthService(
     suspend fun login(request: LoginRequest): AuthResult {
         // Normalize email for login (lowercase & trim)
         val normalizedEmail = request.email.lowercase().trim()
-        val customer = customerRepository.findCustomerByEmail(normalizedEmail) ?: return AuthResult.InvalidCredentials
+        val customer = customerRepository.findCustomerByEmail(normalizedEmail) ?: return AuthResult.Error.InvalidCredentials
 
         // Verify password (plain-text against BCrypt hash from DB)
         val result = BCrypt.verifyer().verify(request.password.toCharArray(), customer.password)
@@ -19,7 +19,7 @@ class AuthService(
             val token = jwtService.generateToken(customer.email)
             AuthResult.Success(token)
         } else {
-            AuthResult.InvalidCredentials
+            AuthResult.Error.InvalidCredentials
         }
     }
 }

@@ -1,6 +1,8 @@
 package com.leaoettel.ktorlibraryservice.categories
 
-import com.leaoettel.ktorlibraryservice.plugins.ErrorResponse
+import com.leaoettel.ktorlibraryservice.shared.APIErrorResponse
+import com.leaoettel.ktorlibraryservice.shared.ErrorResponse
+import com.leaoettel.ktorlibraryservice.shared.respondError
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.auth.authenticate
 import io.ktor.server.request.receive
@@ -21,18 +23,18 @@ fun Route.categoryRoutes(service: CategoryService) {
             val name = call.parameters["name"]
 
             when (val result = service.getAllCategories(page, size, name)) {
-                is CategoryResult.ListSuccess -> call.respond(result.categories)
-                is CategoryResult.InvalidParameters -> call.respond(HttpStatusCode.BadRequest, ErrorResponse("INVALID_PARAMETERS", result.message))
-                else -> call.respond(HttpStatusCode.InternalServerError, ErrorResponse("INTERNAL_SERVER_ERROR", "An unexpected error occurred"))
+                is CategoryReadResult.ListSuccess -> call.respond(result.categories)
+                is CategoryReadResult.Success -> call.respond(result.category)
+                is CategoryReadResult.Error -> call.respondError(result)
             }
         }
 
         get("/{id}") {
-            val id = call.parameters["id"]?.toIntOrNull() ?: return@get call.respond(HttpStatusCode.BadRequest, ErrorResponse("INVALID_ID", "Invalid ID"))
+            val id = call.parameters["id"]?.toIntOrNull() ?: return@get call.respondError(ErrorResponse("INVALID_ID", "Invalid ID", HttpStatusCode.BadRequest))
             when (val result = service.getCategoryById(id)) {
-                is CategoryResult.Success -> call.respond(result.category)
-                is CategoryResult.NotFound -> call.respond(HttpStatusCode.NotFound, ErrorResponse("CATEGORY_NOT_FOUND", "Category not found"))
-                else -> call.respond(HttpStatusCode.InternalServerError, ErrorResponse("INTERNAL_SERVER_ERROR", "An unexpected error occurred"))
+                is CategoryReadResult.Success -> call.respond(result.category)
+                is CategoryReadResult.ListSuccess -> call.respond(result.categories)
+                is CategoryReadResult.Error -> call.respondError(result)
             }
         }
 
@@ -40,30 +42,28 @@ fun Route.categoryRoutes(service: CategoryService) {
             post {
                 val request = call.receive<CreateCategoryRequest>()
                 when (val result = service.createCategory(request)) {
-                    is CategoryResult.Success -> call.respond(HttpStatusCode.Created, result.category)
-                    is CategoryResult.AlreadyExists -> call.respond(HttpStatusCode.Conflict, ErrorResponse("CATEGORY_ALREADY_EXISTS", "Category already exists"))
-                    else -> call.respond(HttpStatusCode.InternalServerError, ErrorResponse("INTERNAL_SERVER_ERROR", "An unexpected error occurred"))
+                    is CategoryWriteResult.Success -> call.respond(HttpStatusCode.Created, result.category)
+                    is CategoryWriteResult.Deleted -> call.respond(HttpStatusCode.NoContent)
+                    is CategoryWriteResult.Error -> call.respondError(result)
                 }
             }
 
             put("/{id}") {
-                val id = call.parameters["id"]?.toIntOrNull() ?: return@put call.respond(HttpStatusCode.BadRequest, ErrorResponse("INVALID_ID", "Invalid ID"))
+                val id = call.parameters["id"]?.toIntOrNull() ?: return@put call.respondError(ErrorResponse("INVALID_ID", "Invalid ID", HttpStatusCode.BadRequest))
                 val request = call.receive<CreateCategoryRequest>()
                 when (val result = service.updateCategory(id, request)) {
-                    is CategoryResult.Success -> call.respond(result.category)
-                    is CategoryResult.NotFound -> call.respond(HttpStatusCode.NotFound, ErrorResponse("CATEGORY_NOT_FOUND", "Category not found"))
-                    is CategoryResult.AlreadyExists -> call.respond(HttpStatusCode.Conflict, ErrorResponse("CATEGORY_ALREADY_EXISTS", "Category name already exists"))
-                    else -> call.respond(HttpStatusCode.InternalServerError, ErrorResponse("INTERNAL_SERVER_ERROR", "An unexpected error occurred"))
+                    is CategoryWriteResult.Success -> call.respond(result.category)
+                    is CategoryWriteResult.Deleted -> call.respond(HttpStatusCode.NoContent)
+                    is CategoryWriteResult.Error -> call.respondError(result)
                 }
             }
 
             delete("/{id}") {
-                val id = call.parameters["id"]?.toIntOrNull() ?: return@delete call.respond(HttpStatusCode.BadRequest, ErrorResponse("INVALID_ID", "Invalid ID"))
+                val id = call.parameters["id"]?.toIntOrNull() ?: return@delete call.respondError(ErrorResponse("INVALID_ID", "Invalid ID", HttpStatusCode.BadRequest))
                 when (val result = service.deleteCategory(id)) {
-                    is CategoryResult.Deleted -> call.respond(HttpStatusCode.NoContent)
-                    is CategoryResult.NotFound -> call.respond(HttpStatusCode.NotFound, ErrorResponse("CATEGORY_NOT_FOUND", "Category not found"))
-                    is CategoryResult.CategoryInUse -> call.respond(HttpStatusCode.Conflict, ErrorResponse("CATEGORY_IN_USE", "Category is still in use by books"))
-                    else -> call.respond(HttpStatusCode.InternalServerError, ErrorResponse("INTERNAL_SERVER_ERROR", "An unexpected error occurred"))
+                    is CategoryWriteResult.Deleted -> call.respond(HttpStatusCode.NoContent)
+                    is CategoryWriteResult.Success -> call.respond(result.category)
+                    is CategoryWriteResult.Error -> call.respondError(result)
                 }
             }
         }

@@ -38,7 +38,7 @@ const nameError = ref('');
 
 const validateName = (val: string) => {
   if (!val || !val.trim()) {
-    nameError.value = t('errors.fieldRequired');
+    nameError.value = t('errors.FIELD_REQUIRED');
     return false;
   }
   nameError.value = '';

@@ -1,5 +1,7 @@
 package com.leaoettel.ktorlibraryservice.customers
 
+import com.leaoettel.ktorlibraryservice.shared.APIErrorResponse
+import io.ktor.http.HttpStatusCode
 import kotlinx.serialization.Serializable
 
 // --- Requests ---
@@ -26,18 +28,44 @@ data class CustomerResponse(
 )
 
 // --- Results ---
-sealed class CustomerResult {
-    data class Success(val customer: CustomerResponse) : CustomerResult()
+sealed class CustomerReadResult {
+    data class Success(val customer: CustomerResponse) : CustomerReadResult()
+    data class ListSuccess(val customers: List<CustomerResponse>) : CustomerReadResult()
 
-    data class ListSuccess(val customers: List<CustomerResponse>) : CustomerResult()
+    sealed class Error : CustomerReadResult(), APIErrorResponse {
+        object NotFound : Error() {
+            override val code = "CUSTOMER_NOT_FOUND"
+            override val message = "Customer not found"
+            override val statusCode = HttpStatusCode.NotFound
+        }
 
-    object Deleted : CustomerResult()
+        data class InvalidParameters(override val message: String) : Error() {
+            override val code = "INVALID_PARAMETERS"
+            override val statusCode = HttpStatusCode.BadRequest
+        }
+    }
+}
 
-    object NotFound : CustomerResult()
+sealed class CustomerWriteResult {
+    data class Success(val customer: CustomerResponse) : CustomerWriteResult()
+    object Deleted : CustomerWriteResult()
 
-    object InvalidCredentials : CustomerResult()
+    sealed class Error : CustomerWriteResult(), APIErrorResponse {
+        object NotFound : Error() {
+            override val code = "CUSTOMER_NOT_FOUND"
+            override val message = "Customer not found"
+            override val statusCode = HttpStatusCode.NotFound
+        }
 
-    object AlreadyExists : CustomerResult()
+        object AlreadyExists : Error() {
+            override val code = "EMAIL_ALREADY_IN_USE"
+            override val message = "Email already in use"
+            override val statusCode = HttpStatusCode.Conflict
+        }
 
-    data class InvalidParameters(val message: String) : CustomerResult()
+        data class InvalidParameters(override val message: String) : Error() {
+            override val code = "INVALID_PARAMETERS"
+            override val statusCode = HttpStatusCode.BadRequest
+        }
+    }
 }

@@ -44,12 +44,12 @@ const emailError = ref('');
 
 const validateEmail = (email: string) => {
   if (!email) {
-    emailError.value = t('errors.fieldRequired');
+    emailError.value = t('errors.FIELD_REQUIRED');
     return false;
   }
   const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!re.test(email)) {
-    emailError.value = t('errors.invalidEmail');
+    emailError.value = t('errors.INVALID_EMAIL');
     return false;
   }
   emailError.value = '';

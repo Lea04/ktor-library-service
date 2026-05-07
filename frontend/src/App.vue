@@ -98,7 +98,7 @@ const toggleLanguage = () => {
     <div v-if="errorStore.isOffline" class="alert alert-warning d-flex align-items-center mb-3 shadow-sm border-0" role="alert">
       <i class="bi bi-wifi-off me-2 fs-5"></i>
       <div>
-        <strong>{{ $t('common.offline') }}!</strong> {{ $t('errors.offlineMessage') }}
+        <strong>{{ $t('common.offline') }}!</strong> {{ $t('errors.OFFLINE_MESSAGE') }}
       </div>
     </div>
 

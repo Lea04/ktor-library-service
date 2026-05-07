@@ -93,8 +93,8 @@ onMounted(loadBook);
     <div v-else-if="!loading && !book" class="alert alert-warning shadow-sm d-flex align-items-center">
       <i class="bi bi-exclamation-triangle-fill me-3 fs-3"></i>
       <div>
-        <h4 class="alert-heading mb-1">{{ t('errors.bookNotFound') }}</h4>
-        <p class="mb-0">{{ t('errors.notFound') }}</p>
+        <h4 class="alert-heading mb-1">{{ t('errors.BOOK_NOT_FOUND') }}</h4>
+        <p class="mb-0">{{ t('errors.NOT_FOUND') }}</p>
       </div>
     </div>
   </div>

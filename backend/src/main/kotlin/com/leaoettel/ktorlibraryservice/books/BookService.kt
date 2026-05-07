@@ -11,27 +11,27 @@ class BookService(
         size: Int? = null,
         title: String? = null,
         author: String? = null,
-    ): BookResult {
+    ): BookReadResult {
         if (page != null && page < 1) {
-            return BookResult.InvalidParameters("Page must be greater than or equal to 1")
+            return BookReadResult.Error.InvalidParameters("Page must be greater than or equal to 1")
         }
         if (size != null && (size < 1 || size > 100)) {
-            return BookResult.InvalidParameters("Size must be between 1 and 100")
+            return BookReadResult.Error.InvalidParameters("Size must be between 1 and 100")
         }
         // Normalize inputs for clean search and display
         val normalizedTitle = title?.trim()
         val normalizedAuthor = author?.trim()
         val books = repository.findAll(page, size, normalizedTitle, normalizedAuthor).map { it.toBookResponseModel() }
-        return BookResult.ListSuccess(books)
+        return BookReadResult.ListSuccess(books)
     }
 
-    suspend fun getBookById(id: Int): BookResult {
+    suspend fun getBookById(id: Int): BookReadResult {
         val book = repository.findById(id)?.toBookResponseModel()
-        return if (book != null) BookResult.Success(book) else BookResult.NotFound
+        return if (book != null) BookReadResult.Success(book) else BookReadResult.Error.NotFound
     }
 
-    suspend fun createBook(request: CreateBookRequest): BookResult {
-        categoryRepository.findById(request.categoryId) ?: return BookResult.CategoryNotFound
+    suspend fun createBook(request: CreateBookRequest): BookWriteResult {
+        categoryRepository.findById(request.categoryId) ?: return BookWriteResult.Error.CategoryNotFound
         // Normalize inputs (remove trailing spaces)
         val normalizedRequest =
             request.copy(
@@ -41,15 +41,15 @@ class BookService(
             )
         val entity = normalizedRequest.toBookEntity()
         val saved = repository.save(entity)
-        return BookResult.Success(saved.toBookResponseModel())
+        return BookWriteResult.Success(saved.toBookResponseModel())
     }
 
     suspend fun updateBook(
         id: Int,
         request: CreateBookRequest,
-    ): BookResult {
-        repository.findById(id) ?: return BookResult.NotFound
-        categoryRepository.findById(request.categoryId) ?: return BookResult.CategoryNotFound
+    ): BookWriteResult {
+        repository.findById(id) ?: return BookWriteResult.Error.NotFound
+        categoryRepository.findById(request.categoryId) ?: return BookWriteResult.Error.CategoryNotFound
         // Normalize inputs (remove trailing spaces)
         val normalizedRequest =
             request.copy(
@@ -60,10 +60,10 @@ class BookService(
         val entityToUpdate = normalizedRequest.toBookEntity().copy(id = id)
         repository.update(id, entityToUpdate)
         val updated = repository.findById(id)?.toBookResponseModel()
-        return if (updated != null) BookResult.Success(updated) else BookResult.NotFound
+        return if (updated != null) BookWriteResult.Success(updated) else BookWriteResult.Error.NotFound
     }
 
-    suspend fun deleteBook(id: Int): BookResult {
-        return if (repository.delete(id)) BookResult.Deleted else BookResult.NotFound
+    suspend fun deleteBook(id: Int): BookWriteResult {
+        return if (repository.delete(id)) BookWriteResult.Deleted else BookWriteResult.Error.NotFound
     }
 }

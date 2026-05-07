@@ -45,7 +45,7 @@ const errors = ref({
 
 const validateTitle = (val: string) => {
   if (!val || !val.trim()) {
-    errors.value.title = t('errors.fieldRequired');
+    errors.value.title = t('errors.FIELD_REQUIRED');
     return false;
   }
   errors.value.title = '';
@@ -54,7 +54,7 @@ const validateTitle = (val: string) => {
 
 const validateAuthor = (val: string) => {
   if (!val || !val.trim()) {
-    errors.value.author = t('errors.fieldRequired');
+    errors.value.author = t('errors.FIELD_REQUIRED');
     return false;
   }
   errors.value.author = '';

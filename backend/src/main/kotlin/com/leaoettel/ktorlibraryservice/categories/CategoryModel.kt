@@ -1,5 +1,7 @@
 package com.leaoettel.ktorlibraryservice.categories
 
+import com.leaoettel.ktorlibraryservice.shared.APIErrorResponse
+import io.ktor.http.HttpStatusCode
 import kotlinx.serialization.Serializable
 
 // --- Responses ---
@@ -19,18 +21,50 @@ data class CreateCategoryRequest(
 )
 
 // --- Results ---
-sealed class CategoryResult {
-    data class Success(val category: CategoryResponse) : CategoryResult()
+sealed class CategoryReadResult {
+    data class Success(val category: CategoryResponse) : CategoryReadResult()
+    data class ListSuccess(val categories: List<CategoryResponse>) : CategoryReadResult()
 
-    data class ListSuccess(val categories: List<CategoryResponse>) : CategoryResult()
+    sealed class Error : CategoryReadResult(), APIErrorResponse {
+        data class InvalidParameters(override val message: String) : Error() {
+            override val code = "INVALID_PARAMETERS"
+            override val statusCode = HttpStatusCode.BadRequest
+        }
 
-    object Deleted : CategoryResult()
+        object NotFound : Error() {
+            override val code = "CATEGORY_NOT_FOUND"
+            override val message = "Category not found"
+            override val statusCode = HttpStatusCode.NotFound
+        }
+    }
+}
 
-    object NotFound : CategoryResult()
+sealed class CategoryWriteResult {
+    data class Success(val category: CategoryResponse) : CategoryWriteResult()
+    object Deleted : CategoryWriteResult()
 
-    object AlreadyExists : CategoryResult()
+    sealed class Error : CategoryWriteResult(), APIErrorResponse {
+        object NotFound : Error() {
+            override val code = "CATEGORY_NOT_FOUND"
+            override val message = "Category not found"
+            override val statusCode = HttpStatusCode.NotFound
+        }
 
-    object CategoryInUse : CategoryResult()
+        object AlreadyExists : Error() {
+            override val code = "CATEGORY_ALREADY_EXISTS"
+            override val message = "Category already exists"
+            override val statusCode = HttpStatusCode.Conflict
+        }
 
-    data class InvalidParameters(val message: String) : CategoryResult()
+        object CategoryInUse : Error() {
+            override val code = "CATEGORY_IN_USE"
+            override val message = "Category is still in use by books"
+            override val statusCode = HttpStatusCode.Conflict
+        }
+
+        data class InvalidParameters(override val message: String) : Error() {
+            override val code = "INVALID_PARAMETERS"
+            override val statusCode = HttpStatusCode.BadRequest
+        }
+    }
 }

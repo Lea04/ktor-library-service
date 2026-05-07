@@ -1,6 +1,8 @@
 package com.leaoettel.ktorlibraryservice.customers
 
-import com.leaoettel.ktorlibraryservice.plugins.ErrorResponse
+import com.leaoettel.ktorlibraryservice.shared.APIErrorResponse
+import com.leaoettel.ktorlibraryservice.shared.ErrorResponse
+import com.leaoettel.ktorlibraryservice.shared.respondError
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.auth.authenticate
 import io.ktor.server.request.receive
@@ -18,9 +20,9 @@ fun Route.customerRoutes(customerService: CustomerService) {
             post {
                 val request = call.receive<CreateCustomerRequest>()
                 when (val result = customerService.createCustomer(request)) {
-                    is CustomerResult.Success -> call.respond(HttpStatusCode.Created, result.customer)
-                    is CustomerResult.AlreadyExists -> call.respond(HttpStatusCode.Conflict, ErrorResponse("EMAIL_ALREADY_IN_USE", "Email already in use"))
-                    else -> call.respond(HttpStatusCode.InternalServerError, ErrorResponse("INTERNAL_SERVER_ERROR", "An unexpected error occurred"))
+                    is CustomerWriteResult.Success -> call.respond(HttpStatusCode.Created, result.customer)
+                    is CustomerWriteResult.Deleted -> call.respond(HttpStatusCode.NoContent)
+                    is CustomerWriteResult.Error -> call.respondError(result)
                 }
             }
 
@@ -32,55 +34,52 @@ fun Route.customerRoutes(customerService: CustomerService) {
                 val name = call.parameters["name"]
 
                 when (val result = customerService.getAllCustomers(page, size, email, name)) {
-                    is CustomerResult.ListSuccess -> call.respond(result.customers)
-                    is CustomerResult.InvalidParameters -> call.respond(HttpStatusCode.BadRequest, ErrorResponse("INVALID_PARAMETERS", result.message))
-                    else -> call.respond(HttpStatusCode.InternalServerError, ErrorResponse("INTERNAL_SERVER_ERROR", "An unexpected error occurred"))
+                    is CustomerReadResult.ListSuccess -> call.respond(result.customers)
+                    is CustomerReadResult.Success -> call.respond(result.customer)
+                    is CustomerReadResult.Error -> call.respondError(result)
                 }
             }
 
             get("/{id}") {
                 val requestId =
                     call.parameters["id"]?.toIntOrNull() ?: run {
-                        call.respond(HttpStatusCode.BadRequest, ErrorResponse("INVALID_ID", "ID must be a number"))
+                        call.respondError(ErrorResponse("INVALID_ID", "ID must be a number", HttpStatusCode.BadRequest))
                         return@get
                     }
 
                 when (val result = customerService.getCustomerById(requestId)) {
-                    is CustomerResult.Success -> call.respond(result.customer)
-                    is CustomerResult.NotFound -> call.respond(HttpStatusCode.NotFound, ErrorResponse("CUSTOMER_NOT_FOUND", "Customer not found"))
-                    is CustomerResult.InvalidCredentials -> call.respond(HttpStatusCode.Unauthorized, ErrorResponse("UNAUTHORIZED", "Unauthorized"))
-                    else -> call.respond(HttpStatusCode.InternalServerError, ErrorResponse("INTERNAL_SERVER_ERROR", "An unexpected error occurred"))
+                    is CustomerReadResult.Success -> call.respond(result.customer)
+                    is CustomerReadResult.ListSuccess -> call.respond(result.customers)
+                    is CustomerReadResult.Error -> call.respondError(result)
                 }
             }
 
             put("/{id}") {
                 val requestId =
                     call.parameters["id"]?.toIntOrNull() ?: run {
-                        call.respond(HttpStatusCode.BadRequest, ErrorResponse("INVALID_ID", "ID must be a number"))
+                        call.respondError(ErrorResponse("INVALID_ID", "ID must be a number", HttpStatusCode.BadRequest))
                         return@put
                     }
 
                 val request = call.receive<UpdateCustomerRequest>()
                 when (val result = customerService.updateCustomer(requestId, request)) {
-                    is CustomerResult.Success -> call.respond(result.customer)
-                    is CustomerResult.AlreadyExists -> call.respond(HttpStatusCode.Conflict, ErrorResponse("EMAIL_ALREADY_IN_USE", "Email already in use"))
-                    is CustomerResult.NotFound -> call.respond(HttpStatusCode.NotFound, ErrorResponse("CUSTOMER_NOT_FOUND", "Customer not found"))
-                    is CustomerResult.InvalidCredentials -> call.respond(HttpStatusCode.Unauthorized, ErrorResponse("UNAUTHORIZED", "Unauthorized"))
-                    else -> call.respond(HttpStatusCode.InternalServerError, ErrorResponse("INTERNAL_SERVER_ERROR", "An unexpected error occurred"))
+                    is CustomerWriteResult.Success -> call.respond(result.customer)
+                    is CustomerWriteResult.Deleted -> call.respond(HttpStatusCode.NoContent)
+                    is CustomerWriteResult.Error -> call.respondError(result)
                 }
             }
 
             delete("/{id}") {
                 val requestId =
                     call.parameters["id"]?.toIntOrNull() ?: run {
-                        call.respond(HttpStatusCode.BadRequest, ErrorResponse("INVALID_ID", "ID must be a number"))
+                        call.respondError(ErrorResponse("INVALID_ID", "ID must be a number", HttpStatusCode.BadRequest))
                         return@delete
                     }
 
-                when (customerService.deleteCustomerByID(requestId)) {
-                    is CustomerResult.Deleted -> call.respond(HttpStatusCode.NoContent)
-                    is CustomerResult.NotFound -> call.respond(HttpStatusCode.NotFound, ErrorResponse("CUSTOMER_NOT_FOUND", "Customer not found"))
-                    else -> call.respond(HttpStatusCode.InternalServerError, ErrorResponse("INTERNAL_SERVER_ERROR", "An unexpected error occurred"))
+                when (val result = customerService.deleteCustomerByID(requestId)) {
+                    is CustomerWriteResult.Deleted -> call.respond(HttpStatusCode.NoContent)
+                    is CustomerWriteResult.Success -> call.respond(result.customer)
+                    is CustomerWriteResult.Error -> call.respondError(result)
                 }
             }
         }
