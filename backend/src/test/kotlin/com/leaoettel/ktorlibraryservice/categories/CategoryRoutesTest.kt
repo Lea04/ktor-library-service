@@ -5,6 +5,7 @@ import com.leaoettel.ktorlibraryservice.createCategory
 import com.leaoettel.ktorlibraryservice.createTestClient
 import com.leaoettel.ktorlibraryservice.loginAndGetToken
 import com.leaoettel.ktorlibraryservice.setupTestEnvironment
+import com.leaoettel.ktorlibraryservice.shared.ErrorResponse
 import io.ktor.client.call.body
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
@@ -106,7 +107,9 @@ class CategoryRoutesTest {
 
             val response = client.get("/api/categories/abc")
             assertEquals(HttpStatusCode.BadRequest, response.status)
-            assertEquals("Invalid ID", response.bodyAsText())
+            val error = response.body<ErrorResponse>()
+            assertEquals("INVALID_ID", error.code)
+            assertEquals("Invalid ID", error.message)
         }
 
     @Test
@@ -152,11 +155,15 @@ class CategoryRoutesTest {
 
             val response = client.get("/api/categories?page=0&size=10")
             assertEquals(HttpStatusCode.BadRequest, response.status)
-            assertEquals("Page must be greater than or equal to 1", response.bodyAsText())
+            val error1 = response.body<ErrorResponse>()
+            assertEquals("INVALID_PARAMETERS", error1.code)
+            assertEquals("Page must be greater than or equal to 1", error1.message)
 
             val response2 = client.get("/api/categories?page=1&size=101")
             assertEquals(HttpStatusCode.BadRequest, response2.status)
-            assertEquals("Size must be between 1 and 100", response2.bodyAsText())
+            val error2 = response2.body<ErrorResponse>()
+            assertEquals("INVALID_PARAMETERS", error2.code)
+            assertEquals("Size must be between 1 and 100", error2.message)
         }
 
     @Test
@@ -193,7 +200,9 @@ class CategoryRoutesTest {
                 }
 
             assertEquals(HttpStatusCode.BadRequest, response.status)
-            assertTrue(response.bodyAsText().contains("Category name cannot be blank"))
+            val error = response.body<ErrorResponse>()
+            assertEquals("VALIDATION_ERROR", error.code)
+            assertTrue(error.message.contains("Category name cannot be blank"))
         }
 
     @Test
@@ -213,7 +222,9 @@ class CategoryRoutesTest {
                 }
 
             assertEquals(HttpStatusCode.Conflict, response.status)
-            assertEquals("Category already exists", response.bodyAsText())
+            val error = response.body<ErrorResponse>()
+            assertEquals("CATEGORY_ALREADY_EXISTS", error.code)
+            assertEquals("Category already exists", error.message)
         }
 
     @Test
@@ -320,6 +331,8 @@ class CategoryRoutesTest {
                 }
 
             assertEquals(HttpStatusCode.Conflict, response.status)
-            assertEquals("Category is still in use by books", response.bodyAsText())
+            val error = response.body<ErrorResponse>()
+            assertEquals("CATEGORY_IN_USE", error.code)
+            assertEquals("Category is still in use by books", error.message)
         }
 }

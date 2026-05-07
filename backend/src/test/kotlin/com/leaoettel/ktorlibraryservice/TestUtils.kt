@@ -6,6 +6,7 @@ import com.leaoettel.ktorlibraryservice.categories.CategoryResponse
 import com.leaoettel.ktorlibraryservice.categories.CreateCategoryRequest
 import com.leaoettel.ktorlibraryservice.customers.CreateCustomerRequest
 import com.leaoettel.ktorlibraryservice.customers.CustomerResponse
+import com.leaoettel.ktorlibraryservice.plugins.configureDatabases
 import com.leaoettel.ktorlibraryservice.plugins.configureRouting
 import com.leaoettel.ktorlibraryservice.plugins.configureSerialization
 import com.leaoettel.ktorlibraryservice.plugins.configureStatusPages
@@ -27,23 +28,22 @@ import kotlin.test.assertEquals
 
 fun ApplicationTestBuilder.setupTestEnvironment() {
     environment {
-        config =
-            MapApplicationConfig(
-                "jwt.secret" to "secret",
-                "jwt.issuer" to "http://0.0.0.0:8080",
-                "jwt.audience" to "http://0.0.0.0:8080",
-                "jwt.realm" to "api",
-                "storage.driverClassName" to "org.h2.Driver",
-                "storage.jdbcUrl" to "jdbc:h2:mem:test;DB_CLOSE_DELAY=-1",
-                "storage.username" to "sa",
-                "storage.password" to "",
-            )
+        config = MapApplicationConfig().apply {
+            put("jwt.secret", "secret")
+            put("jwt.issuer", "http://0.0.0.0:8080")
+            put("jwt.audience", "http://0.0.0.0:8080")
+            put("jwt.realm", "api")
+            put("storage.driverClassName", "org.h2.Driver")
+            put("storage.jdbcUrl", "jdbc:h2:mem:test;DB_CLOSE_DELAY=-1")
+            put("storage.username", "sa")
+            put("storage.password", "")
+        }
     }
     application {
+        configureDatabases()
         configureSerialization()
         configureValidation()
         configureStatusPages()
-        // Attention: configureDatabases() would try to access Postgres
         configureRouting()
     }
 }

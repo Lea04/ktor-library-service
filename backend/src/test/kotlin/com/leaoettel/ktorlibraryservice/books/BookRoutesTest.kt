@@ -4,6 +4,7 @@ import com.leaoettel.ktorlibraryservice.createCategory
 import com.leaoettel.ktorlibraryservice.createTestClient
 import com.leaoettel.ktorlibraryservice.loginAndGetToken
 import com.leaoettel.ktorlibraryservice.setupTestEnvironment
+import com.leaoettel.ktorlibraryservice.shared.ErrorResponse
 import io.ktor.client.call.body
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
@@ -182,9 +183,9 @@ class BookRoutesTest {
                 }
 
             assertEquals(HttpStatusCode.BadRequest, response.status)
-            // Body is joined string of reasons
-            val body = response.bodyAsText()
-            assertTrue(body.contains("Title cannot be blank"))
+            val error = response.body<ErrorResponse>()
+            assertEquals("VALIDATION_ERROR", error.code)
+            assertTrue(error.message.contains("Title cannot be blank"))
         }
 
     @Test

@@ -9,6 +9,7 @@ import io.ktor.server.plugins.cors.routing.CORS
 fun Application.configureHttp() {
     val allowedHosts = environment.config.propertyOrNull("cors.allowedHosts")?.getList() ?: emptyList()
 
+
     install(CORS) {
         allowMethod(HttpMethod.Options)
         allowMethod(HttpMethod.Get)

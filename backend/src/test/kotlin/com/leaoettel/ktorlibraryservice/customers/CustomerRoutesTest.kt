@@ -5,6 +5,7 @@ import com.leaoettel.ktorlibraryservice.createCustomer
 import com.leaoettel.ktorlibraryservice.createTestClient
 import com.leaoettel.ktorlibraryservice.loginAndGetToken
 import com.leaoettel.ktorlibraryservice.setupTestEnvironment
+import com.leaoettel.ktorlibraryservice.shared.ErrorResponse
 import io.ktor.client.call.body
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
@@ -198,14 +199,18 @@ class CustomerRoutesTest {
                     header(HttpHeaders.Authorization, "Bearer $token")
                 }
             assertEquals(HttpStatusCode.BadRequest, response.status)
-            assertEquals("Page must be greater than or equal to 1", response.bodyAsText())
+            val error1 = response.body<ErrorResponse>()
+            assertEquals("INVALID_PARAMETERS", error1.code)
+            assertEquals("Page must be greater than or equal to 1", error1.message)
 
             val response2 =
                 client.get("/api/customers?page=1&size=101") {
                     header(HttpHeaders.Authorization, "Bearer $token")
                 }
             assertEquals(HttpStatusCode.BadRequest, response2.status)
-            assertEquals("Size must be between 1 and 100", response2.bodyAsText())
+            val error2 = response2.body<ErrorResponse>()
+            assertEquals("INVALID_PARAMETERS", error2.code)
+            assertEquals("Size must be between 1 and 100", error2.message)
         }
 
     @Test
@@ -335,9 +340,9 @@ class CustomerRoutesTest {
                     contentType(ContentType.Application.Json)
                     setBody(UpdateCustomerRequest("", email = "neue-mail@test.com"))
                 }
-            val errorText = response.bodyAsText()
+            val error = response.body<ErrorResponse>()
             assertEquals(HttpStatusCode.BadRequest, response.status, "Server should reject blank name")
-            assertTrue(errorText.contains("Name cannot be blank"), "Error message should match")
+            assertTrue(error.message.contains("Name cannot be blank"), "Error message should match")
 
             // Verify database state remains unchanged
             val checkResponse =
@@ -445,6 +450,8 @@ class CustomerRoutesTest {
                 }
 
             assertEquals(HttpStatusCode.BadRequest, response.status, "Invalid ID format should return BadRequest")
-            assertEquals("ID must be a number", response.bodyAsText(), "Error message should match")
+            val error = response.body<ErrorResponse>()
+            assertEquals("INVALID_ID", error.code)
+            assertEquals("ID must be a number", error.message, "Error message should match")
         }
 }

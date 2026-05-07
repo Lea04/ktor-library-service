@@ -1,5 +1,6 @@
 package com.leaoettel.ktorlibraryservice
 
+import com.leaoettel.ktorlibraryservice.plugins.configureDatabases
 import com.leaoettel.ktorlibraryservice.plugins.configureHttp
 import com.leaoettel.ktorlibraryservice.plugins.configureRouting
 import com.leaoettel.ktorlibraryservice.plugins.configureSerialization
@@ -19,19 +20,20 @@ class CorsTest {
     @Test
     fun testCorsHeadersForAllowedOrigin() = testApplication {
         environment {
-            config = MapApplicationConfig(
-                "jwt.secret" to "secret",
-                "jwt.issuer" to "http://0.0.0.0:8080",
-                "jwt.audience" to "http://0.0.0.0:8080",
-                "jwt.realm" to "api",
-                "storage.driverClassName" to "org.h2.Driver",
-                "storage.jdbcUrl" to "jdbc:h2:mem:test;DB_CLOSE_DELAY=-1",
-                "storage.username" to "sa",
-                "storage.password" to "",
-                "cors.allowedHosts" to "localhost,localhost:5173"
-            )
+            config = MapApplicationConfig().apply {
+                put("jwt.secret", "secret")
+                put("jwt.issuer", "http://0.0.0.0:8080")
+                put("jwt.audience", "http://0.0.0.0:8080")
+                put("jwt.realm", "api")
+                put("storage.driverClassName", "org.h2.Driver")
+                put("storage.jdbcUrl", "jdbc:h2:mem:test;DB_CLOSE_DELAY=-1")
+                put("storage.username", "sa")
+                put("storage.password", "")
+                put("cors.allowedHosts", "localhost,localhost:5173")
+            }
         }
         application {
+            configureDatabases()
             configureHttp()
             configureSerialization()
             configureValidation()
@@ -51,19 +53,20 @@ class CorsTest {
     @Test
     fun testCorsHeadersForDisallowedOrigin() = testApplication {
         environment {
-            config = MapApplicationConfig(
-                "jwt.secret" to "secret",
-                "jwt.issuer" to "http://0.0.0.0:8080",
-                "jwt.audience" to "http://0.0.0.0:8080",
-                "jwt.realm" to "api",
-                "storage.driverClassName" to "org.h2.Driver",
-                "storage.jdbcUrl" to "jdbc:h2:mem:test;DB_CLOSE_DELAY=-1",
-                "storage.username" to "sa",
-                "storage.password" to "",
-                "cors.allowedHosts" to "localhost:5173"
-            )
+            config = MapApplicationConfig().apply {
+                put("jwt.secret", "secret")
+                put("jwt.issuer", "http://0.0.0.0:8080")
+                put("jwt.audience", "http://0.0.0.0:8080")
+                put("jwt.realm", "api")
+                put("storage.driverClassName", "org.h2.Driver")
+                put("storage.jdbcUrl", "jdbc:h2:mem:test;DB_CLOSE_DELAY=-1")
+                put("storage.username", "sa")
+                put("storage.password", "")
+                put("cors.allowedHosts", "localhost:5173")
+            }
         }
         application {
+            configureDatabases()
             configureHttp()
             configureSerialization()
             configureValidation()

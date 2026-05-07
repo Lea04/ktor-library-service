@@ -2,6 +2,8 @@ package com.leaoettel.ktorlibraryservice.auth
 
 import com.leaoettel.ktorlibraryservice.createTestClient
 import com.leaoettel.ktorlibraryservice.setupTestEnvironment
+import com.leaoettel.ktorlibraryservice.shared.ErrorResponse
+import io.ktor.client.call.body
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
@@ -58,7 +60,9 @@ class AuthRoutesTest {
                 }
 
             assertEquals(HttpStatusCode.Unauthorized, response.status)
-            assertEquals("Invalid credentials", response.bodyAsText())
+            val error = response.body<ErrorResponse>()
+            assertEquals("INVALID_CREDENTIALS", error.code)
+            assertEquals("Invalid credentials", error.message)
         }
 
     @Test
