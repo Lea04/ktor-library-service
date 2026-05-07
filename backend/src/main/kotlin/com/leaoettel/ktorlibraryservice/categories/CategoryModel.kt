@@ -61,10 +61,5 @@ sealed class CategoryWriteResult {
             override val message = "Category is still in use by books"
             override val statusCode = HttpStatusCode.Conflict
         }
-
-        data class InvalidParameters(override val message: String) : Error() {
-            override val code = "INVALID_PARAMETERS"
-            override val statusCode = HttpStatusCode.BadRequest
-        }
     }
 }

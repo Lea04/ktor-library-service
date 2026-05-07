@@ -61,10 +61,5 @@ sealed class BookWriteResult {
             override val statusCode = HttpStatusCode.BadRequest
         }
 
-        object AlreadyExists : Error() {
-            override val code = "BOOK_ALREADY_EXISTS"
-            override val message = "Book already exists"
-            override val statusCode = HttpStatusCode.Conflict
-        }
     }
 }

@@ -72,20 +72,25 @@ api.interceptors.response.use(
       if (errorCode && i18n.global.te(`errors.${errorCode}`)) {
         errorStore.setError(t(`errors.${errorCode}`, { details: errorMessage }));
       } else {
-        // Fallback to status-based generic errors
+        // Fallback to status-based generic errors or show the raw error code if available
+        const fallback = errorCode ? `${errorCode}${errorMessage ? ': ' + errorMessage : ''}` : null;
+        
         switch (status) {
           case 400:
-            errorStore.setError(t('errors.BAD_REQUEST'));
+            errorStore.setError(fallback || t('errors.BAD_REQUEST'));
             break;
           case 404:
-            errorStore.setError(t('errors.NOT_FOUND'));
+            errorStore.setError(fallback || t('errors.NOT_FOUND'));
+            break;
+          case 403:
+            errorStore.setError(fallback || t('errors.FORBIDDEN'));
             break;
           case 409:
-            errorStore.setError(t('errors.CONFLICT'));
+            errorStore.setError(fallback || t('errors.CONFLICT'));
             break;
           case 500:
           default:
-            errorStore.setError(t('errors.INTERNAL_SERVER_ERROR'));
+            errorStore.setError(fallback || t('errors.INTERNAL_SERVER_ERROR'));
             break;
         }
       }

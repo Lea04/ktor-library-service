@@ -62,10 +62,5 @@ sealed class CustomerWriteResult {
             override val message = "Email already in use"
             override val statusCode = HttpStatusCode.Conflict
         }
-
-        data class InvalidParameters(override val message: String) : Error() {
-            override val code = "INVALID_PARAMETERS"
-            override val statusCode = HttpStatusCode.BadRequest
-        }
     }
 }
